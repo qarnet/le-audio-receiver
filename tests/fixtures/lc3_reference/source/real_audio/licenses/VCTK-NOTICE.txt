@@ -1,0 +1,31 @@
+CSTR VCTK Corpus, version 0.92 (2019)
+Creators: Christophe Veaux, Junichi Yamagishi, Kirsten MacDonald.
+Source: https://doi.org/10.7488/ds/2645
+License: Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Full, unchanged source FLAC clips and transcripts:
+wav48_silence_trimmed/p225/p225_003_mic1.flac (speaker p225, female)
+wav48_silence_trimmed/p226/p226_003_mic1.flac (speaker p226, male)
+
+The files under pcm/: lossless decoding of the source FLAC to mono,
+48,000 Hz, signed 16-bit PCM, using FFmpeg. No trimming, resampling,
+amplitude changes, or lossy encoding was applied to those decoded files.
+The separate prepared/ derivatives lower the amplitude by a factor of 1/2;
+their generation recipe and metadata describe the integer quantization.
+The upstream recordings were originally 96 kHz / 24-bit and converted to
+48 kHz / 16-bit, manually end-pointed and packaged as lossless FLAC.
+
+Stewardship request from the upstream Hugging Face dataset card:
+https://huggingface.co/datasets/CSTR-Edinburgh/vctk
+The card asks users not to attempt to determine the identity of speakers
+in this dataset. We preserve and follow that request. It is not an added
+clause of the original Edinburgh README or supplied CC BY 4.0 license;
+the original files were fetched directly from Edinburgh DataShare.
+Use speaker IDs as supplied. Do not suggest the creators or speakers
+endorse this project. Publicity and privacy rights are not generally
+licensed under CC BY 4.0.
+
+Keep this notice and the supplied license when redistributing originals
+or derivatives; describe any further modifications. The corpus creator's
+README and complete supplied license are retained in this directory.

@@ -1,0 +1,50 @@
+{
+  "dither": "none",
+  "files": [
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "rain_native.ch0.wav",
+      "file_sha256": "c925fb68d11d0f24db28f3f0fcda3cd2d306ea642bda5427568f6203f116c29d",
+      "pcm_sha256": "5fcd05a9b7f820334fec3c991243dfaa54a05a30b2b4f56de4ebdf00a9f15a4e",
+      "peak_abs_pcm": 10151,
+      "sample_frames": 230400,
+      "sample_rate_hz": 48000
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "rain_native.ch1.wav",
+      "file_sha256": "e2b9310711de34ef89a1f5409ef173b3b1472b14c9f6bfeba179c5df4fbc85f8",
+      "pcm_sha256": "1d1c239f08e05c7fb1b9307a4e756a57a55b070371e64248fb7ae2b711d971be",
+      "peak_abs_pcm": 8806,
+      "sample_frames": 230400,
+      "sample_rate_hz": 48000
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 2,
+      "file": "rain_native.interleaved.wav",
+      "file_sha256": "922f02bd818cd1b3ff0a5e20b3fe8dc1108f0309f8411b5eeb2192723d54452e",
+      "pcm_sha256": "5dbc5d473e61aa73ef43e76a7939810a19b12386cb8f4005d85ce912a15e91e2",
+      "peak_abs_pcm": 10151,
+      "sample_frames": 230400,
+      "sample_rate_hz": 48000
+    }
+  ],
+  "gain": "1/2",
+  "lead_silence_sample_frames": 0,
+  "output_sample_frames": 230400,
+  "resampling": "none",
+  "rounding": "nearest, ties away from zero",
+  "selected_sample_frames": 230400,
+  "source_bits_per_sample": 16,
+  "source_channels": 2,
+  "source_encoding": "signed integer PCM",
+  "source_file": "rain_native.wav",
+  "source_file_sha256": "52e114594790311b7ebc3b2693bf134ed0f1031bba0529a15da39ba04fee4eaa",
+  "source_sample_frames": 230400,
+  "source_sample_rate_hz": 48000,
+  "start_sample_frame": 0,
+  "tail_silence_sample_frames": 0
+}

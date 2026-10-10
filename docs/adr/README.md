@@ -43,3 +43,4 @@ files for their durable rationale.
 | [0001 Private BlueZ guest isolation](0001-private-bluez-guest-isolation.md) | PB-053 lane runs inside a private QEMU guest with host-owned process boundaries. | Proposed |
 | [0002 Per-entry audio LTV interposition](0002-per-entry-audio-ltv-interposition.md) | Repository-owned GNU ld `--wrap` guard validates LTV entry length before the SDK parser. | Proposed |
 | [0003 Additive frozen coverage contract](0003-additive-frozen-coverage-contract.md) | New sources are covered under a separate sidecar without rebaselining the frozen file. | Proposed |
+| [0004 Frozen independent LC3 corpus](0004-frozen-independent-lc3-corpus.md) | Tracked source/reference data, external Windows generation and read-only routine verification. | Proposed |

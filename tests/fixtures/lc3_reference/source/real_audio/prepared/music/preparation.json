@@ -1,0 +1,50 @@
+{
+  "dither": "none",
+  "files": [
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "music_native.ch0.wav",
+      "file_sha256": "08d870688c40d7d921ad2449c8344ea4f929b59e24af46071d471823a7835a93",
+      "pcm_sha256": "b6801e275e9a7f9cb1d6070fa52063490f95306431698e197673d17817a35982",
+      "peak_abs_pcm": 17096,
+      "sample_frames": 388800,
+      "sample_rate_hz": 48000
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "music_native.ch1.wav",
+      "file_sha256": "e1794a291767454c290b1a6175d16dffa18591035e974979d484a14222d741f0",
+      "pcm_sha256": "4c8f2d6cc6bb283cc85589997dcb47682feb21ac935db7c2047dba8241895cf2",
+      "peak_abs_pcm": 17043,
+      "sample_frames": 388800,
+      "sample_rate_hz": 48000
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 2,
+      "file": "music_native.interleaved.wav",
+      "file_sha256": "f0c2cca97ca2c6282f6afda1a6a0a09c1a30c4ac96962b142f8d38fd34d77caf",
+      "pcm_sha256": "098035024727f39efeb0ca3fe6553253e8ddae503c41ea00f60f8d8dcf38cfd0",
+      "peak_abs_pcm": 17096,
+      "sample_frames": 388800,
+      "sample_rate_hz": 48000
+    }
+  ],
+  "gain": "1/2",
+  "lead_silence_sample_frames": 0,
+  "output_sample_frames": 388800,
+  "resampling": "none",
+  "rounding": "nearest, ties away from zero",
+  "selected_sample_frames": 388800,
+  "source_bits_per_sample": 32,
+  "source_channels": 2,
+  "source_encoding": "IEEE float32",
+  "source_file": "music_native.wav",
+  "source_file_sha256": "bf7189e59a96b9f4bc3c0329efeb9a49c84f66aa613c73a05d23afd70b83963a",
+  "source_sample_frames": 388800,
+  "source_sample_rate_hz": 48000,
+  "start_sample_frame": 0,
+  "tail_silence_sample_frames": 0
+}

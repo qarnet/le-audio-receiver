@@ -1,0 +1,30 @@
+{
+  "dither": "none",
+  "files": [
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "snare_native.ch0.wav",
+      "file_sha256": "f6e795ab861a9bf443c5142bfdbbe95fa10b1b2dc0d7bd2496764f6b87ebffa0",
+      "pcm_sha256": "af07400458a92106c8b0560f9c63cd92ab1ffa42c2e054c8dcc84fe7fe0f9282",
+      "peak_abs_pcm": 16384,
+      "sample_frames": 38148,
+      "sample_rate_hz": 48000
+    }
+  ],
+  "gain": "1/2",
+  "lead_silence_sample_frames": 0,
+  "output_sample_frames": 38148,
+  "resampling": "none",
+  "rounding": "nearest, ties away from zero",
+  "selected_sample_frames": 38148,
+  "source_bits_per_sample": 24,
+  "source_channels": 1,
+  "source_encoding": "signed integer PCM",
+  "source_file": "snare_native.wav",
+  "source_file_sha256": "43cb91dff1425aee797dd6687dec5be127a260d8b0daaf4b6a2747718b6c0574",
+  "source_sample_frames": 38148,
+  "source_sample_rate_hz": 48000,
+  "start_sample_frame": 0,
+  "tail_silence_sample_frames": 0
+}

@@ -1,0 +1,30 @@
+{
+  "dither": "none",
+  "files": [
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "p226_003_mic1.ch0.wav",
+      "file_sha256": "04224e2d754391b44a1b81771726fdbba47a8fa9e669d5a4b0be2a71e910f852",
+      "pcm_sha256": "acd75ca8cb030d18c0ba80bd6b7fb1acf8f274cdcddcb19a74957e3353805c0a",
+      "peak_abs_pcm": 15267,
+      "sample_frames": 395982,
+      "sample_rate_hz": 48000
+    }
+  ],
+  "gain": "1/2",
+  "lead_silence_sample_frames": 5760,
+  "output_sample_frames": 395982,
+  "resampling": "none",
+  "rounding": "nearest, ties away from zero",
+  "selected_sample_frames": 384462,
+  "source_bits_per_sample": 16,
+  "source_channels": 1,
+  "source_encoding": "signed integer PCM",
+  "source_file": "p226_003_mic1.wav",
+  "source_file_sha256": "f7547e57dfa50f37b654e217a6a61bef97f5e4647c26d105fd72b9c220a2020f",
+  "source_sample_frames": 384462,
+  "source_sample_rate_hz": 48000,
+  "start_sample_frame": 0,
+  "tail_silence_sample_frames": 5760
+}

@@ -1,0 +1,30 @@
+{
+  "dither": "none",
+  "files": [
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "applause_native.ch0.wav",
+      "file_sha256": "1176bff571d26707c12f41cca304ac6bc9e08617bb83d4c28f5352581cb5fb18",
+      "pcm_sha256": "f910c644b90c2fce7984a5b581bec460a52fdd1e853e23e3ed64270bcb227bf9",
+      "peak_abs_pcm": 16384,
+      "sample_frames": 345600,
+      "sample_rate_hz": 48000
+    }
+  ],
+  "gain": "1/2",
+  "lead_silence_sample_frames": 0,
+  "output_sample_frames": 345600,
+  "resampling": "none",
+  "rounding": "nearest, ties away from zero",
+  "selected_sample_frames": 345600,
+  "source_bits_per_sample": 24,
+  "source_channels": 1,
+  "source_encoding": "signed integer PCM",
+  "source_file": "applause_native.wav",
+  "source_file_sha256": "4463eecdc564dbf3bcab063d069e30aae9c115d3d7943d1b6b5ffa1e05699cea",
+  "source_sample_frames": 345600,
+  "source_sample_rate_hz": 48000,
+  "start_sample_frame": 0,
+  "tail_silence_sample_frames": 0
+}

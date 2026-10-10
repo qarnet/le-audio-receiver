@@ -1,0 +1,56 @@
+[
+  {
+    "id": "p225_003_mic1",
+    "archive_path": "wav48_silence_trimmed/p225/p225_003_mic1.flac",
+    "source_rate_hz": 48000,
+    "source_bit_depth": 16,
+    "source_channels": 1,
+    "sample_count": 364231,
+    "duration_seconds": 7.588145833333333,
+    "original_sha256": "877a8327608bd37b82d125adca98bdf7c92c904dff8c58fb711d7d9be364dc99",
+    "wav_sha256": "504b27349fef2be7a4d68d10b09c623a81d67eb4e4cab036b0c70a9c7e4098c4",
+    "pcm_sha256": "5a5377028c7298c38a47f08ba85fc5d8794822354e7aa0e3718f8f688835e612",
+    "lossless_pcm_md5_matches_flac_streaminfo": true,
+    "speaker_gender": "female",
+    "license": "CC-BY-4.0",
+    "source": "https://doi.org/10.7488/ds/2645",
+    "download_url": "https://datashare.ed.ac.uk/server/api/core/bitstreams/535f4286-e54c-4038-838c-a02285e32cb2/content",
+    "creator_attribution": [
+      "Christophe Veaux",
+      "Junichi Yamagishi",
+      "Kirsten MacDonald"
+    ],
+    "source_encoding": "FLAC; originally recorded as 96 kHz, 24-bit PCM and converted to 48 kHz, 16-bit; no lossy compression stage reported",
+    "speech_content": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob.",
+    "stewardship_request": "Do not attempt to determine speaker identity; Hugging Face dataset card request retained. This is not an added clause of the original Edinburgh README or supplied CC BY 4.0 license.",
+    "stewardship_request_source": "https://huggingface.co/datasets/CSTR-Edinburgh/vctk",
+    "speaker_metadata_source": "speaker-info.txt from the official VCTK-Corpus-0.92.zip archive, retained under originals/"
+  },
+  {
+    "id": "p226_003_mic1",
+    "archive_path": "wav48_silence_trimmed/p226/p226_003_mic1.flac",
+    "source_rate_hz": 48000,
+    "source_bit_depth": 16,
+    "source_channels": 1,
+    "sample_count": 384462,
+    "duration_seconds": 8.009625,
+    "original_sha256": "856c6a2bb57a54183bf383a2cc162d969b18a8714d40e9792de8f4670a7d299f",
+    "wav_sha256": "f7547e57dfa50f37b654e217a6a61bef97f5e4647c26d105fd72b9c220a2020f",
+    "pcm_sha256": "d597e4887686cf4391b26fe7e0cc253db3f726e6c0ec31ad05d3fd10f3cb3df5",
+    "lossless_pcm_md5_matches_flac_streaminfo": true,
+    "speaker_gender": "male",
+    "license": "CC-BY-4.0",
+    "source": "https://doi.org/10.7488/ds/2645",
+    "download_url": "https://datashare.ed.ac.uk/server/api/core/bitstreams/535f4286-e54c-4038-838c-a02285e32cb2/content",
+    "creator_attribution": [
+      "Christophe Veaux",
+      "Junichi Yamagishi",
+      "Kirsten MacDonald"
+    ],
+    "source_encoding": "FLAC; originally recorded as 96 kHz, 24-bit PCM and converted to 48 kHz, 16-bit; no lossy compression stage reported",
+    "speech_content": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob.",
+    "stewardship_request": "Do not attempt to determine speaker identity; Hugging Face dataset card request retained. This is not an added clause of the original Edinburgh README or supplied CC BY 4.0 license.",
+    "stewardship_request_source": "https://huggingface.co/datasets/CSTR-Edinburgh/vctk",
+    "speaker_metadata_source": "speaker-info.txt from the official VCTK-Corpus-0.92.zip archive, retained under originals/"
+  }
+]

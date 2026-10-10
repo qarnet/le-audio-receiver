@@ -1,0 +1,28 @@
+The exact item pages for these recordings declare CC0 1.0:
+
+Snare drum #6, Joseph SARDIN
+https://bigsoundbank.com/snare-drum-6-s2309.html
+
+Applause #1, Dorian CLAIR
+https://bigsoundbank.com/applause-1-s2363.html
+
+Tuning a piano, Pierre SIBANARCO
+https://bigsoundbank.com/tuning-a-piano-s2696.html
+
+Rain and Thunder #2, Joseph SARDIN
+https://bigsoundbank.com/rain-and-storm-2-s0740.html
+
+Face The Facts, Zane Little Music
+https://opengameart.org/content/face-the-facts
+
+License: https://creativecommons.org/publicdomain/zero/1.0/
+BigSoundBank permission details: https://bigsoundbank.com/licenses.html
+
+Attribution is not required under CC0; these credits preserve provenance.
+Native excerpts preserve source sample bytes; preparation lowers gain to 1/2
+and rounds to signed 16-bit PCM with ties away from zero. Exact sample offsets,
+source hashes and output hashes are in source_metadata.json and preparation.json.
+
+A copyright dedication does not itself document performer/privacy releases.
+Applause participants' individual releases were not verified. No blanket
+relicensing of other source material is intended.

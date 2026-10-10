@@ -1,0 +1,1567 @@
+{
+  "cordic_atan_binary_turns": [
+    536870912,
+    316933405,
+    167458907,
+    85004756,
+    42667331,
+    21354465,
+    10679838,
+    5340245,
+    2670163,
+    1335087,
+    667544,
+    333772,
+    166886,
+    83443,
+    41722,
+    20861,
+    10430,
+    5215,
+    2608,
+    1304,
+    652,
+    326,
+    163,
+    81,
+    41,
+    20,
+    10,
+    5,
+    3,
+    1,
+    1
+  ],
+  "cordic_gain_inverse_q31": 1304065748,
+  "fixtures": [
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/silence_aligned.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "silence_aligned",
+      "purpose": [
+        "reference_decode",
+        "silence_transition"
+      ],
+      "recipe": {
+        "algorithm": "constant",
+        "value": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 0,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "bfd20af73cf3cb03ce83af8b8dd4dc72f6aefc61768f2641207b44c794405bc8",
+      "sha256_interleaved_pcm": "c15a958bf2806ac93920a2a2b014d7fbc81e9dfd5f20eef74175eee08928e2d1"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43217
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/silence_unaligned.wav",
+      "file_size_bytes": 86478,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 463,
+          "samples_per_frame": 480,
+          "tail_samples": 17
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 343,
+          "samples_per_frame": 360,
+          "tail_samples": 17
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "silence_unaligned",
+      "purpose": [
+        "reference_decode",
+        "silence_transition"
+      ],
+      "recipe": {
+        "algorithm": "constant",
+        "value": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 0,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43217,
+      "sha256_file": "1e8ac1128e8a661b7822f857c2698653c3f8ae161c785824917c1973cfe2f48b",
+      "sha256_interleaved_pcm": "70bd3952cd343faf11977f57ff6821277150bdf55e644e95156dc1285088e4b3"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_1000hz_1lsb.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_1000hz_1lsb",
+      "purpose": [
+        "reference_decode",
+        "low_level"
+      ],
+      "recipe": {
+        "algorithm": "tone",
+        "amplitude_lsb": 1,
+        "frequency_hz": 1000,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 1,
+          "minimum": -1
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "aa2a746cef37c4e7b4ebfdf44bbc54cee4b457c388b38c3b63299be0e63aac92",
+      "sha256_interleaved_pcm": "0d60b1204c90c30ed664a4ba78941536f396ff1809615b9a8bf62fc940058666"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_1000hz_2lsb.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_1000hz_2lsb",
+      "purpose": [
+        "reference_decode",
+        "low_level"
+      ],
+      "recipe": {
+        "algorithm": "tone",
+        "amplitude_lsb": 2,
+        "frequency_hz": 1000,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 2,
+          "minimum": -2
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "43f6f9f9a9b260a221c4a0f64f1f16a4c294bfbe0d1cbc739316e22606018d00",
+      "sha256_interleaved_pcm": "d061f39cc6696cc120094f2fd94be4d680e249e282f97f17b6c85a690a03471e"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_1000hz_16lsb.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_1000hz_16lsb",
+      "purpose": [
+        "reference_decode",
+        "low_level"
+      ],
+      "recipe": {
+        "algorithm": "tone",
+        "amplitude_lsb": 16,
+        "frequency_hz": 1000,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16,
+          "minimum": -16
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "7922622f7fe6eb1e2d1a65749c1ffa10a82d51b3d88dd5b6f6d40a1d9e91438b",
+      "sha256_interleaved_pcm": "db7ad3c74b7184619e616fd673f9bb1454c63416e33af37f1bce4b8c1274d035"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_100hz.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_100hz",
+      "purpose": [
+        "reference_decode",
+        "digital_diagnostic"
+      ],
+      "recipe": {
+        "algorithm": "tone",
+        "amplitude_lsb": 8192,
+        "frequency_hz": 100,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 8192,
+          "minimum": -8192
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "025b9eb0a0c5f6ac9fc812c69ae82c943e36b1cc47894161ae80ccb888703430",
+      "sha256_interleaved_pcm": "d766ed596ec39a4f3bde2c48e6db0ecf0efc0ac921c97642573d7733bb98f325"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_1000hz.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_1000hz",
+      "purpose": [
+        "reference_decode",
+        "digital_diagnostic"
+      ],
+      "recipe": {
+        "algorithm": "tone",
+        "amplitude_lsb": 8192,
+        "frequency_hz": 1000,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 8192,
+          "minimum": -8192
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "52191eed828d2a2d5c3c02519ca98dba8ebfdd9952be780c056d1e44b446c9ef",
+      "sha256_interleaved_pcm": "d13cd30bd8655cba2004e59ff5dfe748d9aefc3728d2663a74edb2f7ef52c977"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_10000hz.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_10000hz",
+      "purpose": [
+        "reference_decode",
+        "digital_diagnostic"
+      ],
+      "recipe": {
+        "algorithm": "tone",
+        "amplitude_lsb": 8192,
+        "frequency_hz": 10000,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 8192,
+          "minimum": -8192
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "e9287b61648820c1b82ea37c369f5b39759205e37038573783d353c6fbafd48b",
+      "sha256_interleaved_pcm": "dc5fa5a820986bf11ca4e418151b581d28614543e368018253adea2c35516a36"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_18000hz.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_18000hz",
+      "purpose": [
+        "reference_decode",
+        "digital_diagnostic"
+      ],
+      "recipe": {
+        "algorithm": "tone",
+        "amplitude_lsb": 8192,
+        "frequency_hz": 18000,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 8192,
+          "minimum": -8192
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "20a45c3427c1672d8f1bee316bd82c6275096564f50fb1d5ca7ae66d6b5bb9c3",
+      "sha256_interleaved_pcm": "77c00aa3554a82e826ce32a658346c5fb9a0aa352c771fa28e736669b62beae9"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/multitone.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "multitone",
+      "purpose": [
+        "reference_decode"
+      ],
+      "recipe": {
+        "algorithm": "sum_of_individually_quantized_tones",
+        "amplitude_per_tone_lsb": 2048,
+        "frequencies_hz": [
+          100,
+          700,
+          3100,
+          10000,
+          18000
+        ],
+        "peak_bound_lsb": 10240,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 8798,
+          "minimum": -8798
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "3127b39e586ef6211633d38e85effeb831273ca3de15e2d662213cfdd5e71a6d",
+      "sha256_interleaved_pcm": "d78271001273cd57cc381e926d116b7c6ae88e8a28bbe86b9b3022102771ebff"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/noise_fir.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "noise_fir",
+      "purpose": [
+        "reference_decode"
+      ],
+      "recipe": {
+        "algorithm": "xorshift32_then_fir",
+        "fir_denominator": 16,
+        "fir_numerators": [
+          1,
+          4,
+          6,
+          4,
+          1
+        ],
+        "initial_history": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "input_mapping": "(state >> 16) - 32768",
+        "peak_bound_lsb": 8192,
+        "rounding": "one final rounding after FIR and gain",
+        "scale_denominator": 32768,
+        "scale_numerator": 8192,
+        "seed_u32": 1831565813,
+        "spectral_note": "low-pass FIR; Nyquist zero; not a brick-wall band limit"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 7313,
+          "minimum": -7159
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "2ebbb02791a018307e28ce7470391b84290921e8d4645497d82aeeec41eb8a77",
+      "sha256_interleaved_pcm": "2887cfbc5ce0e02aad472cd70c2a3bcdda83ead8f83da8826235cf9cb376a4aa"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/noise_random_phase_bank.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "noise_random_phase_bank",
+      "purpose": [
+        "reference_decode"
+      ],
+      "recipe": {
+        "algorithm": "periodic_random_phase_multisine",
+        "amplitude_per_tone_lsb": 96,
+        "frequencies_hz": [
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          1000,
+          1100,
+          1200,
+          1300,
+          1400,
+          1500,
+          1600,
+          1700,
+          1800,
+          1900,
+          2000,
+          2100,
+          2200,
+          2300,
+          2400,
+          2500,
+          2600,
+          2700,
+          2800,
+          2900,
+          3000,
+          3100,
+          3200,
+          3300,
+          3400,
+          3500,
+          3600,
+          3700,
+          3800,
+          3900,
+          4000,
+          4100,
+          4200,
+          4300,
+          4400,
+          4500,
+          4600,
+          4700,
+          4800,
+          4900,
+          5000,
+          5100,
+          5200,
+          5300,
+          5400,
+          5500,
+          5600,
+          5700,
+          5800,
+          5900,
+          6000,
+          6100,
+          6200,
+          6300,
+          6400
+        ],
+        "peak_bound_lsb": 6144,
+        "period_samples": 480,
+        "phase_binary_turns": [
+          3836725727,
+          2937111989,
+          1130492582,
+          3683945404,
+          377943917,
+          3305986136,
+          2932573243,
+          400419005,
+          4085884632,
+          755657553,
+          1819219777,
+          1583968322,
+          2084570674,
+          3964237393,
+          2464535824,
+          549447507,
+          1458095705,
+          2321279048,
+          486600641,
+          534853661,
+          615647724,
+          3564691019,
+          965405683,
+          4200827049,
+          3853209426,
+          73951026,
+          424299989,
+          1323855885,
+          1574436697,
+          3853338279,
+          3796468603,
+          2532820840,
+          2906979525,
+          1767174347,
+          519079629,
+          3406633721,
+          1645466832,
+          162712084,
+          1325150188,
+          2872608748,
+          3278773198,
+          49062757,
+          1183403141,
+          2351086121,
+          3080258778,
+          2000938043,
+          1934932729,
+          1702295420,
+          3367795888,
+          2724313989,
+          926642349,
+          2096200570,
+          542917653,
+          3003694906,
+          958006509,
+          1232379374,
+          2213487050,
+          2635863553,
+          3831170063,
+          529426978,
+          2340563879,
+          270743388,
+          2950236984,
+          1501020295
+        ],
+        "seed_u32": 608135816,
+        "spectral_note": "100..6400 Hz before quantization; PCM rounding adds small spectral error"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 1626,
+          "minimum": -1367
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "99303bedd60dcb25461240e08bbca0c8c307b064ab241c1413c25e303d52e149",
+      "sha256_interleaved_pcm": "50fe3ea3cb57877cc6689416a65425f05c7d47c2f79be0dc4d0f61697325570d"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43217
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/sweep_100_18000hz_unaligned.wav",
+      "file_size_bytes": 86478,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 463,
+          "samples_per_frame": 480,
+          "tail_samples": 17
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 343,
+          "samples_per_frame": 360,
+          "tail_samples": 17
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "sweep_100_18000hz_unaligned",
+      "purpose": [
+        "reference_decode"
+      ],
+      "recipe": {
+        "algorithm": "linear_chirp",
+        "amplitude_lsb": 8192,
+        "fade_algorithm": "raised_cosine",
+        "fade_samples_each_end": 4800,
+        "nominal_end_hz": 18000,
+        "nominal_start_hz": 100,
+        "phase_binary_turns_at_n0": 0,
+        "spectral_note": "nominal sweep below Nyquist; finite envelope is not strictly bandlimited"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 8192,
+          "minimum": -8192
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43217,
+      "sha256_file": "d81c85c7e1dff6ea30c4f84bc2a914d74872bd49418681760ed51e30b11abac2",
+      "sha256_interleaved_pcm": "388f331e072bab7a1604d5d25ddb8db91e25d05334aca7b8107f6a9ddde942f7"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 5760
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_480samples_before.wav",
+      "file_size_bytes": 11564,
+      "frame_lengths": [
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 16,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_480samples_before",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2880,
+        "event_index": 2879,
+        "frame_samples": 480,
+        "relative_position_samples": -1,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 5760,
+      "sha256_file": "e1355a00af37ed41d77b490165e789b4bacf707bf0278453adc88f6d1b82c426",
+      "sha256_interleaved_pcm": "4c749e25cfa79669ec582914027786e7dc17759cb179051bb05d00f7744aabb1"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 5760
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_480samples_at.wav",
+      "file_size_bytes": 11564,
+      "frame_lengths": [
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 16,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_480samples_at",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2880,
+        "event_index": 2880,
+        "frame_samples": 480,
+        "relative_position_samples": 0,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 5760,
+      "sha256_file": "a42d02a5abb9d349e01672820ecfe338b45c42dfd4c0f41605acb0d226ff0ea0",
+      "sha256_interleaved_pcm": "41b5bbaece8fd5965c25e33a44489b7ce45deb19d391d50ee51231253b534866"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 5760
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_480samples_after.wav",
+      "file_size_bytes": 11564,
+      "frame_lengths": [
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 16,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_480samples_after",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2880,
+        "event_index": 2881,
+        "frame_samples": 480,
+        "relative_position_samples": 1,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 5760,
+      "sha256_file": "11e775a88dc8ccd45e71375fa54c7b42250fd7cfda8e2bd5cb42d002318b5cbd",
+      "sha256_interleaved_pcm": "a17036386f761a66b8339a42140c206d5abb33d2de303eb4518c9e5c30730dab"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 5760
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_480samples_middle.wav",
+      "file_size_bytes": 11564,
+      "frame_lengths": [
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 16,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_480samples_middle",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2880,
+        "event_index": 3120,
+        "frame_samples": 480,
+        "relative_position_samples": 240,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 5760,
+      "sha256_file": "ee92404af5e7e615eee2c127750ef56d9cdf1f3a884c3f4de817f8a64d1cb4e4",
+      "sha256_interleaved_pcm": "024d42ef57415d22ba0afcdeaae7b30c021f9483e73eef7f1c05003f489fc15b"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 4320
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_360samples_before.wav",
+      "file_size_bytes": 8684,
+      "frame_lengths": [
+        {
+          "complete_frames": 9,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_360samples_before",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2160,
+        "event_index": 2159,
+        "frame_samples": 360,
+        "relative_position_samples": -1,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 4320,
+      "sha256_file": "3276b70bf776a0ec916de61b114367c7f380e3c44a7314adf378c7c7f4d01e31",
+      "sha256_interleaved_pcm": "b684938795d26a5aa8ad3656ce75c7f9219157ff546f1fb09d50cfbef342d2ab"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 4320
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_360samples_at.wav",
+      "file_size_bytes": 8684,
+      "frame_lengths": [
+        {
+          "complete_frames": 9,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_360samples_at",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2160,
+        "event_index": 2160,
+        "frame_samples": 360,
+        "relative_position_samples": 0,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 4320,
+      "sha256_file": "ac904be75e05a080f3badbf62854c93f78877381561defa0875b5836bd6f6325",
+      "sha256_interleaved_pcm": "4e62a4a3f7e9903637a4edc7d21945f2dd7b9777cf6b4e117479c8f6cdc2955f"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 4320
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_360samples_after.wav",
+      "file_size_bytes": 8684,
+      "frame_lengths": [
+        {
+          "complete_frames": 9,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_360samples_after",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2160,
+        "event_index": 2161,
+        "frame_samples": 360,
+        "relative_position_samples": 1,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 4320,
+      "sha256_file": "107f8fc2a2867117d1fcabac7193bc950d183f1975f61605de3ea4a2e916870a",
+      "sha256_interleaved_pcm": "dad53d3870bd934dc83deecfbab4273479d033aed1dba43c1db7d5f6977817c5"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 4320
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/impulse_360samples_middle.wav",
+      "file_size_bytes": 8684,
+      "frame_lengths": [
+        {
+          "complete_frames": 9,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 12,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "impulse_360samples_middle",
+      "purpose": [
+        "reference_decode",
+        "transient_boundary",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "single_impulse",
+        "amplitude_lsb": 16384,
+        "boundary_index": 2160,
+        "event_index": 2340,
+        "frame_samples": 360,
+        "relative_position_samples": 180,
+        "spectral_note": "intentional broadband event"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": 0
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 4320,
+      "sha256_file": "784ee170d1fff874b3c5c275c1ceb68ae069aba6dec5b5f0763a888e21964a88",
+      "sha256_interleaved_pcm": "01299cf93bf715ae2d93a284294fe8e8bea2a449caf71ba0e556435f2030d524"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/smooth_tone_burst.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "smooth_tone_burst",
+      "purpose": [
+        "reference_decode",
+        "silence_transition",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "windowed_tone_burst",
+        "amplitude_lsb": 12288,
+        "burst_samples": 960,
+        "fade_algorithm": "raised_cosine",
+        "fade_samples_each_end": 96,
+        "frequency_hz": 1000,
+        "phase_binary_turns_at_burst_start": 0,
+        "start_index": 7201
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 12288,
+          "minimum": -12288
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "577347d34617dfd2e4ebd5868ecb9c4225b3532c9e1428af42e9b67906b707ab",
+      "sha256_interleaved_pcm": "b714e19eaeff3823d7cc5930d4d75d8a5ace0c06ea61d0f8613322f46a2e0cf3"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43217
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_gates_and_steps_unaligned.wav",
+      "file_size_bytes": 86478,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 463,
+          "samples_per_frame": 480,
+          "tail_samples": 17
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 343,
+          "samples_per_frame": 360,
+          "tail_samples": 17
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_gates_and_steps_unaligned",
+      "purpose": [
+        "reference_decode",
+        "silence_transition",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "piecewise_tone_amplitude",
+        "frequency_hz": 1000,
+        "phase_binary_turns_at_n0": 1073741824,
+        "sections_start_inclusive_stop_exclusive_amplitude_lsb": [
+          [
+            0,
+            7200,
+            0
+          ],
+          [
+            7200,
+            14400,
+            8192
+          ],
+          [
+            14400,
+            21600,
+            16384
+          ],
+          [
+            21600,
+            28800,
+            4096
+          ],
+          [
+            28800,
+            36000,
+            0
+          ],
+          [
+            36000,
+            43217,
+            8192
+          ]
+        ],
+        "spectral_note": "rectangular starts/stops/steps intentionally introduce broadband energy"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16384,
+          "minimum": -16384
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43217,
+      "sha256_file": "9ccec9a637d7eb9d1c45c8b3027d9e79655e117ddca0d698c94880a8ff5fd766",
+      "sha256_interleaved_pcm": "8c7e056c83d413ec74896bba911cc0724b3203bd8cae84663a16ee1a7c68bd4c"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43200
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/tone_triangular_envelope.wav",
+      "file_size_bytes": 86444,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 480,
+          "tail_samples": 0
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 0,
+          "samples_per_frame": 360,
+          "tail_samples": 0
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "tone_triangular_envelope",
+      "purpose": [
+        "reference_decode",
+        "changing_envelope",
+        "plc_input"
+      ],
+      "recipe": {
+        "algorithm": "tone_with_triangular_envelope",
+        "amplitude_lsb": 16384,
+        "envelope_denominator": 21599,
+        "envelope_numerator": "min(n, L-1-n)",
+        "frequency_hz": 1000,
+        "phase_binary_turns": 0
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 16375,
+          "minimum": -16376
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43200,
+      "sha256_file": "3e16b603a72a1ba1cb25318bb0c33d5beb70f0352e9fe544ea7971a424a28254",
+      "sha256_interleaved_pcm": "40e0c246f294d8d36efb07710357c32579c18bcd98b5e275b2d9ee177e780bde"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 2,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43217
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/stereo_channel_id_unaligned.wav",
+      "file_size_bytes": 172912,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 463,
+          "samples_per_frame": 480,
+          "tail_samples": 17
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 343,
+          "samples_per_frame": 360,
+          "tail_samples": 17
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "stereo_channel_id_unaligned",
+      "purpose": [
+        "reference_decode",
+        "channel_routing",
+        "stereo_assembly",
+        "digital_diagnostic"
+      ],
+      "recipe": {
+        "algorithm": "independent_tones_plus_sparse_markers",
+        "left_amplitude_lsb": 8192,
+        "left_frequency_hz": 1000,
+        "left_marker_indices": [
+          7199,
+          7200,
+          7201
+        ],
+        "marker_amplitude_lsb": 8192,
+        "peak_bound_lsb": 16384,
+        "phase_binary_turns": 0,
+        "right_amplitude_lsb": 6144,
+        "right_frequency_hz": 3100,
+        "right_marker_indices": [
+          14399,
+          14400,
+          14401
+        ]
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 9261,
+          "minimum": -8192
+        },
+        {
+          "maximum": 10617,
+          "minimum": -6144
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43217,
+      "sha256_file": "650c1248036e2ff23eb954da14f64b63db97e3ad5d59bab8aece0f49c3ca38b0",
+      "sha256_interleaved_pcm": "800f627fa91714980a047bf2ec01fe4aee85d9021bee1135579db7480381c928"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43217
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/stereo_channel_id_left_mono.wav",
+      "file_size_bytes": 86478,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 463,
+          "samples_per_frame": 480,
+          "tail_samples": 17
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 343,
+          "samples_per_frame": 360,
+          "tail_samples": 17
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "stereo_channel_id_left_mono",
+      "purpose": [
+        "reference_encode_mono",
+        "channel_routing",
+        "stereo_assembly"
+      ],
+      "recipe": {
+        "algorithm": "exact_channel_extraction",
+        "source_channel_zero_based": 0,
+        "source_fixture": "stereo_channel_id_unaligned"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 9261,
+          "minimum": -8192
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43217,
+      "sha256_file": "45ab0d7a6d3601b60450e356c43de07d254ad84aa3d43f2a7d68e0b5e21bbec9",
+      "sha256_interleaved_pcm": "5935195ac697834bc88b5100f0f0234e2f4c761db5c5ac8c30f4d31fcb4740fd"
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "duration_seconds_exact": {
+        "denominator": 48000,
+        "numerator": 43217
+      },
+      "encoding": "WAVE_FORMAT_PCM_signed_s16le",
+      "file": "wav/stereo_channel_id_right_mono.wav",
+      "file_size_bytes": 86478,
+      "frame_lengths": [
+        {
+          "complete_frames": 90,
+          "extra_samples_to_pad": 463,
+          "samples_per_frame": 480,
+          "tail_samples": 17
+        },
+        {
+          "complete_frames": 120,
+          "extra_samples_to_pad": 343,
+          "samples_per_frame": 360,
+          "tail_samples": 17
+        }
+      ],
+      "license_spdx": "CC0-1.0",
+      "name": "stereo_channel_id_right_mono",
+      "purpose": [
+        "reference_encode_mono",
+        "channel_routing",
+        "stereo_assembly"
+      ],
+      "recipe": {
+        "algorithm": "exact_channel_extraction",
+        "source_channel_zero_based": 1,
+        "source_fixture": "stereo_channel_id_unaligned"
+      },
+      "sample_range_each_channel": [
+        {
+          "maximum": 10617,
+          "minimum": -6144
+        }
+      ],
+      "sample_rate_hz": 48000,
+      "samples_per_channel": 43217,
+      "sha256_file": "a6d959aafdfa6e99812d9f7ad9d8ab66baa6e97814b928b4bf64ef4acb52e572",
+      "sha256_interleaved_pcm": "b67b5935a28dc43a17ec158d6baba283569a8c320adc18de0d26fecaada26d85"
+    }
+  ],
+  "generator": "generate_signals.py",
+  "generator_sha256": "b6950c2514015a60e3b005d4d2efe9eac0812c4fd8082438e22fd97f99ff0c37",
+  "integer_arithmetic": "unbounded integers; >> is arithmetic signed right shift",
+  "license_spdx": "CC0-1.0",
+  "padding_policy": "input WAVs are never automatically padded; see frame_lengths for tails",
+  "phase_units_per_turn": 4294967296,
+  "random_algorithm": "xorshift32: x^=(x<<13)&0xffffffff; x^=x>>17; x^=(x<<5)&0xffffffff; x&=0xffffffff",
+  "rounding": "nearest integer, exact halfway ties away from zero",
+  "schema_version": 1,
+  "sine_units_at_positive_one": 2147483648,
+  "source": "synthetically generated; no third-party recordings"
+}

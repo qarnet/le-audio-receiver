@@ -1,0 +1,50 @@
+{
+  "dither": "none",
+  "files": [
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "piano_native.ch0.wav",
+      "file_sha256": "95e224d370da428518a1a5b49347c844c808b2088a3761e876e22f796a462e2c",
+      "pcm_sha256": "0e4baa80a68ef5de582c81fecbf193432ee72d8541b8d3598a822eda6408d1d1",
+      "peak_abs_pcm": 6686,
+      "sample_frames": 388800,
+      "sample_rate_hz": 48000
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 1,
+      "file": "piano_native.ch1.wav",
+      "file_sha256": "ab58fc86a1c9f523485b33393422014cd04ab453bf1af9b15ef935e081c67908",
+      "pcm_sha256": "4fa99d94d0859baeccbccf0f32d0945a25d410b7230eb5531536c13d31cb886e",
+      "peak_abs_pcm": 7360,
+      "sample_frames": 388800,
+      "sample_rate_hz": 48000
+    },
+    {
+      "bits_per_sample": 16,
+      "channels": 2,
+      "file": "piano_native.interleaved.wav",
+      "file_sha256": "30c47f20b26c9bbd0cdff1865161dac5634d594c0d08c92ea2acfeab879b5798",
+      "pcm_sha256": "390184c4841fb62da584652c57208e765e6f2dd3de93c25f24fc5a78cd872134",
+      "peak_abs_pcm": 7360,
+      "sample_frames": 388800,
+      "sample_rate_hz": 48000
+    }
+  ],
+  "gain": "1/2",
+  "lead_silence_sample_frames": 0,
+  "output_sample_frames": 388800,
+  "resampling": "none",
+  "rounding": "nearest, ties away from zero",
+  "selected_sample_frames": 388800,
+  "source_bits_per_sample": 24,
+  "source_channels": 2,
+  "source_encoding": "signed integer PCM",
+  "source_file": "piano_native.wav",
+  "source_file_sha256": "0ad102327a94816a7881d210a98a87fd3785d099308acfeee107872ee81a4010",
+  "source_sample_frames": 388800,
+  "source_sample_rate_hz": 48000,
+  "start_sample_frame": 0,
+  "tail_silence_sample_frames": 0
+}

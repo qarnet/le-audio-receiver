@@ -3,3 +3,17 @@
 # attributes would corrupt them on CRLF platforms or in diffs.
 tests/fixtures/lc3/*.lc3 binary
 tests/fixtures/lc3/*.pcm binary
+
+# Independent corpus hashes cover exact bytes, including source notices/scripts.
+# Do not normalize these assets on Windows checkouts.
+tests/fixtures/lc3_reference/** -text
+tests/fixtures/lc3_reference/**/*.wav binary
+tests/fixtures/lc3_reference/**/*.flac binary
+tests/fixtures/lc3_reference/**/*.bin binary
+tests/fixtures/lc3_reference/**/*.lc3 binary
+
+# Preserve these upstream originals byte-for-byte, including their whitespace.
+# This exception is limited to original VCTK notice/transcript/speaker metadata.
+tests/fixtures/lc3_reference/source/real_audio/licenses/VCTK-README.txt whitespace=-trailing-space,-blank-at-eof
+tests/fixtures/lc3_reference/source/real_audio/originals/p226_003.txt whitespace=-trailing-space
+tests/fixtures/lc3_reference/source/real_audio/originals/speaker-info.txt whitespace=-trailing-space
