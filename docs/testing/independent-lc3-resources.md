@@ -89,6 +89,43 @@ and analog measurements require separate expectations. Different valid PLC
 algorithms need not produce equal samples; a loss corpus must bind per-channel
 events, state and policy rather than infer RF recovery from encoded input.
 
+## Verified implementation checkpoint (2026-10-10)
+
+Clean candidate `a0c5ccc3e15e04002bd7e6f44d3db36f9974da5a` passed the complete
+canonical gate: **99 PASS / 0 FAIL / 99 TOTAL**, including coverage baseline,
+coverage matrix, canonical BSim Stage 1 and mandatory ASCS lane. Existing native
+coverage baseline and same-library codec fixtures were not changed.
+
+The corpus contains 40 source stimuli, 36 mono encoder inputs and 72 frozen
+reference cases, with 19,404 individually hashed encoded frames. Each case was
+generated twice under the pinned native reference. The hardened runner uses
+suspended creation inside a standard-user kill-on-close Windows Job Object,
+bounded process/tree shutdown and bounded output draining. Real Windows controls
+verified success, timeout, descendant-held-pipe failure and owner-process
+cancellation; the unrelated sentinel process survived. Hardening regeneration
+produced all 360 artifact files byte-identical to the first verified generation.
+
+The 14 focused public CLI tests cover complete extraction, malformed metadata and
+containers, provenance/content mutations even after hash updates, fixed delay/tail
+semantics, actual stereo channel/frame order, valid retries, overwrite protection,
+concurrent publication and exclusion of vendor binaries. Ordinary verification
+requires neither the Windows laptop nor the executable.
+
+Machine-specific retained raw evidence: clean gate log
+`/tmp/opencode/lc3-corpus-canonical-20261010-r2.log`, SHA-256
+`b4294124dad9f1ef9da2c26f86a0421af029d0cd44718f1b8c576348134cc6c0`;
+native generation under `/tmp/opencode/lc3-corpus-generation-20261010-r4/`;
+Windows ownership controls under
+`/tmp/opencode/lc3-job-validation-20261010-18d3cm21/`. Availability of those local
+paths is not guaranteed on another machine. Shared artifacts, manifests and
+commands remain in the repository. Earlier offline/command-length/transport
+attempts and the dirty-tree gate rejection are retained, not acceptance evidence.
+
+This checkpoint verifies resource preparation and tooling, not production decoder
+comparison, RF delivery, I2S/analog qualification, full codec conformance or release.
+PB-042/PB-043 remain subject to the separate PR/human-acceptance gate. No push or
+PR is authorized by the local verification commit alone.
+
 ## Rights and provenance references
 
 - [Reference EULA](https://btprodspecificationrefs.blob.core.windows.net/eula-lc3/Bluetooth-SIG-LC3-EULA.pdf)

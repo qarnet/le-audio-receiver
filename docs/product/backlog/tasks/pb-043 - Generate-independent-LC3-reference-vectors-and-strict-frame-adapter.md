@@ -1,10 +1,10 @@
 ---
 id: PB-043
 title: Generate independent LC3 reference vectors and strict frame adapter
-status: In Progress
+status: Review
 assignee: []
 created_date: '2026-10-03 02:33'
-updated_date: '2026-10-10 17:12'
+updated_date: '2026-10-10 17:55'
 labels:
   - 'size:M'
   - 'area:testing'
@@ -68,4 +68,12 @@ Selected reference container/version; approved storage/redistribution and retent
 2026-10-10 access restored: PQ-required SSH to original approved Windows endpoint succeeds as lc3-test. Resume full native corpus generation into a new exclusive external run; prior failed attempt remains immutable.
 
 2026-10-10 verified implementation: all 72 mono-source/profile cases generated twice under pinned standard-user Windows execution. Each case retains original container, extracted raw frames, normalized full-decoding container, untrimmed full-block PCM and delay-compensated wrapper PCM. Guarded impulse uniquely measured 120/192 samples at 10/7.5 ms; fixed delay and source-length/zero-tail relation matched every case. Hardened Windows runner starts suspended inside kill-on-close Job Object, bounds output drain and stops owned descendants; actual Windows success, descendant-held-pipe failure, timeout and owner-process cancellation passed while unrelated sentinel survived. Second complete run with hardened ownership produced all 360 artifact files byte-identical to first verified corpus; metadata-only context annotation records selected specification/test-version distinctions. Manifest/artifact consistency, actual Mode A/B channel/frame/PCM order and malformed metadata/rights/content negative controls passed 14 focused CLI methods; broad Python scripts suite passed 392 tests. The first full dirty-tree canonical attempt passed 95 unit children and BSim Stage 1 but correctly refused coverage baseline enforcement without a clean exact commit; dependent coverage-matrix input was absent and retained ASCS parent was not created. No waiver applied. Owner now explicitly authorizes scoped local commit and clean detached verification, with unrelated WIP preserved and no push/PR. Pending clean-candidate gate will precede Review, not a PR-gated Done claim.
+
+2026-10-10 clean verification complete: implementation commit a0c5ccc3e15e04002bd7e6f44d3db36f9974da5a passed full canonical gate 99 PASS / 0 FAIL / 99 TOTAL in clean detached worktree. Coverage baseline/matrix, BSim Stage 1 and mandatory ASCS lane passed without waivers; existing baseline and same-library fixtures unchanged. Retained raw log SHA-256 b4294124dad9f1ef9da2c26f86a0421af029d0cd44718f1b8c576348134cc6c0. Corpus holds 72 cases and 19404 hashed frames; native hardened runner generation and owned-process controls passed. All 360 artifact bytes matched earlier verified generation; source-index digest 88b35cdbabb41ea84aea0998f5e375017c23f87dd1263a9e9b1065f51536c51d, reviewed reference-index digest 1897650612461582dc59c7aff2667270e037a4980a0cef82d513f4728b42e1ea. Owner authorized local corpus-only commit and clean gate, not push/PR. Therefore Review, not Done; PR-gated acceptance and all downstream production/hardware/conformance proof remain separate.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Implemented indexed rights-cleared source/reference corpus in tests/fixtures/lc3_reference with 40 stimuli, 36 mono inputs, 72 two-duration cases and 19404 frame hashes. Preserved native containers, exact raw extraction, full-block and wrapper PCM, source licenses/recipes/tool and normative context, per-channel continuous state and measured delay/tail policy. Added public read-only verification/index/layout/extract CLI, exclusive generation and suspended-start standard-user Windows Job Object ownership. Native repeatability and lifecycle controls passed; 14 focused CLI tests and full clean a0c5ccc canonical 99/0/99 passed. Suite README/INDEX/REFERENCE and docs/testing/independent-lc3-resources.md own maintained use and evidence; ADR 0004 remains Proposed. Reference executable/vendor software excluded and existing same-library/coverage baselines unchanged. Implementation locally verified, awaiting separately authorized PR and human acceptance. No production decoder comparison, RF/I2S/analog, complete codec-conformance or release claim.
+<!-- SECTION:FINAL_SUMMARY:END -->
