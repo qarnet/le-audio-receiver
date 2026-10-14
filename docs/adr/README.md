@@ -44,3 +44,5 @@ files for their durable rationale.
 | [0002 Per-entry audio LTV interposition](0002-per-entry-audio-ltv-interposition.md) | Repository-owned GNU ld `--wrap` guard validates LTV entry length before the SDK parser. | Proposed |
 | [0003 Additive frozen coverage contract](0003-additive-frozen-coverage-contract.md) | New sources are covered under a separate sidecar without rebaselining the frozen file. | Proposed |
 | [0004 Frozen independent LC3 corpus](0004-frozen-independent-lc3-corpus.md) | Tracked source/reference data, external Windows generation and read-only routine verification. | Proposed |
+| [0005 Finite frozen LC3 submission](0005-finite-frozen-lc3-submission.md) | Opt-in exact finite datagrams, distinct socket ownership and submission-only evidence. | Proposed |
+| [0006 Measured direct-input capture](0006-measured-direct-input-capture.md) | DAC-specific measured UDA1334/UCA222 qualification, with unchanged acceptance boundaries pending owner review. | Proposed |

@@ -1,0 +1,13 @@
+&ipc0 { status = "disabled"; };
+&cpuapp_vevif_rx { status = "disabled"; };
+&cpuapp_vevif_tx { status = "disabled"; };
+&cpuflpr_vpr { status = "disabled"; };
+&bt_hci_sdc { status = "disabled"; };
+/* Do not allocate into retained IPC/ring/FLPR SRAM, including across image
+ * transitions where prior VPR runtime state is not independently proved. */
+&cpuapp_sram { reg = <0x20000000 0x28000>; };
+/* This no-Bluetooth diagnostic has no MPSL HFXO request. Use the standard
+ * I2S/clock-control onoff owner for a crystal-referenced diagnostic clock,
+ * rather than treating the free-running HFINT clock as the nominal model.
+ * Production overlay and controller/ASRC tuning are unchanged. */
+&i2s20 { clock-source = "PCLK32M_HFXO"; };

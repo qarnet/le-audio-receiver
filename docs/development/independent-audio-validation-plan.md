@@ -500,3 +500,165 @@ installed behavior. This plan does not imply EULA acceptance, download
 rights, or redistribution approval for any vendor tool, corpus, or archive.
 SDK citations use repository-relative paths against the active SDK tree;
 do not substitute local home-directory or external-library absolute paths.
+
+## Corpus and UCA222 follow-up plan (2026-10-11)
+
+Owner requests planning for both the frozen independent corpus and analog capture.
+This section is the next execution proposal, not implementation authorization,
+readiness transition or new acceptance evidence. Backlog remains the status ledger.
+It narrows the next work; the earlier broad research sequence is retained as context.
+
+### Available foundations and current gaps
+
+Execution authorization (2026-10-11): the owner subsequently requested execution
+of this entire follow-up section. The planning-only statements above describe
+its creation, not an ongoing execution hold. Backlog items own refinement,
+progress and verification. Physical safety prerequisites, separate proof domains,
+pending PR acceptance and unresolved product measurement limits still apply.
+
+- [Source index](../../tests/fixtures/lc3_reference/INDEX.md),
+  [reference index](../../tests/fixtures/lc3_reference/REFERENCE.md) and
+  [execution contract](../testing/independent-lc3-resources.md) provide 40 source
+  stimuli, 36 mono inputs and 72 verified cases. Ordinary tests need no Windows.
+  Reference data is full-block untrimmed PCM plus separately described wrapper PCM.
+  PB-042/PB-043 are locally verified in Review, not PR-gated Done.
+- UCA222 stereo recording and one BLE mono-tone smoke passed. That demonstrates
+  functional return audio at the tested level, not stereo mapping, full-scale
+  headroom, calibrated fidelity or qualified capture. It also does not prove a
+  particular DAC model from USB identity or analog signal alone.
+- `tests/unit/decode/CMakeLists.txt` already executes real production
+  `src/audio_decode.c` and real SDK liblc3. Its old same-library fixtures and
+  portability limits remain unchanged; add an independent comparison lane.
+- `audio_decode_config()`/`audio_decode_sdu()` are direct mono/Mode B boundaries.
+  Mode A's receive/session path calls `lc3_decode()` directly at
+  `src/audio_stream_session.c:426-467`; testing only the decoder helper misses that
+  assembler/state/routing boundary. Use `audio_stream_session_recv()` integration.
+- `scripts/bap_central.py` currently generates live sine audio. Its writer at
+  `scripts/bap_central_writer.py:84-124` ignores partial writes/per-FD errors and
+  continues a release tail. Those semantics cannot prove finite exact corpus
+  playback. No current raw-corpus playback option exists.
+- `scripts/hil/model.py` and `capture.py` require mixer gain/switch and AGC
+  controls. A fixed-input UCA222 needs an explicit truthful control policy, not
+  invented mixer names or skipped validation. Actual control inventory still
+  needs retained observation.
+
+### Recommended order and public-boundary acceptance
+
+Two entry lanes can progress independently after their respective Ready refinement:
+digital comparison and capture qualification. Combine them only after their own
+boundaries are proved.
+
+| Stage | Product work | Observable behavior | Smallest regression that must fail |
+|---|---|---|---|
+| D1: independent decode | PB-044, after PB-043 gate | Real decoder consumes complete frozen streams and emits correct frame/sample counts and independently compared PCM | Corrupt a reference PCM word, remove a frame or shift output by one sample; comparison must reject the intended defect |
+| D2: session/routing/lifecycle | PB-044 | Mono duplication, Mode A assembly and Mode B split preserve distinct channels and continuous state; stop/reopen resets correctly | Swap/duplicate a channel, reset per frame, omit one half or reuse prior session history |
+| A0: capture fixture | PB-025; PB-041 return-path refinement | Identified fixed-input ADC captures both channels safely with stable qualified measurement state | Wrong ADC/USB path, changed state, xrun, short WAV or stale capture cannot pass |
+| T1: frozen playback/delivery | PB-047 | Selected finite raw-frame sequence is submitted and independently observed with exact per-stream event/content accounting | Short write, one failed Mode A FD, wrong profile/hash, extra/missing frame or replayed session evidence |
+| W1: post-processing/wire | PB-048, after PB-041/044/045/047 | Fresh I2S words/count/channel order agree with independent volume/rate/ASRC expectations | Missing/repeated/swapped words, wrong correction history or stale trace |
+| A1: analog regression | PB-026 for unchanged SA1; corpus rows refined separately | Qualified capture detects channel, level, dropout and transition defects for declared corpus playback | Physical swap/silence/duplication/leakage, clipping, truncation and drift controls |
+| Timing follow-up | PB-049 | Separate causal delivery-headroom and presentation measurements with uncertainty | Late/phase-offset/wrong-map controls; analog WAV alone is insufficient |
+
+### D1/D2: precise digital comparison
+
+1. Begin with silence, low-level tones, guarded impulses, noise, distinct-channel
+   fixtures and one speech/music case at both durations. Expand to all 72 cases
+   once the harness is validated. All input bytes come from frozen raw frames;
+   expected output comes from `pcm-full.wav`, never original source PCM or DUT.
+2. Use one persistent real decoder per channel across each sequence. Assert exact
+   360/480 samples per decoded interval and total full-frame extent, including
+   final padding. Compare untrimmed decoder output directly to full reference PCM.
+   Do not apply wrapper's 120/192-sample trim to this boundary or fit per-case shifts.
+3. Report per-channel normalized error `(dut-ref)/32768`, maximum absolute error,
+   RMS and its dB value with explicit zero handling. Identify differing intervals
+   and sample positions. Existing 2048/512/32750 portability limits are not the
+   independent contract. Review applicable reference comparison rules before
+   freezing new thresholds; ordinary failures require diagnosis, not limit widening.
+4. Exercise real session orchestration separately from helper routing. Select
+   explicit unity gain/no-ASRC observation, or a bounded test observer before
+   volume, with no replacement of real codec calls. Existing fake-sink output is
+   after volume, so it is not automatically a pre-volume oracle.
+5. Add encoded happy/unhappy lifecycle traffic: invalid SDU geometry, valid retry,
+   channel isolation, stop/reopen, same-stream history and declared losses. Loss
+   cases preserve output intervals/counts and recovery; do not demand another
+   allowed PLC algorithm's exact samples or score post-loss state as clean history.
+6. Run Linux/native_sim first. Physical CPUAPP evidence follows with small selected
+   embedded cases or a bounded external feed; the complete roughly 62 MB corpus
+   cannot be embedded in nRF54L15 RRAM. Native and target results remain separate.
+
+### A0: qualify the UCA222 before analog verdicts
+
+1. Retain live USB/ALSA identity, direct stereo 48 kHz/S16_LE format, control
+   inventory, driver/kernel and capture settings. Extend the versioned binding
+   with explicit fixed-input/no-AGC evidence where controls do not exist; preserve
+   legacy adjustable-input checks. One uniquely resolved card is required.
+2. Verify actual DAC breakout, supply and safe connection. Follow existing SA0
+   pad contract: reviewed enclosed symmetric attenuation of at least 10 dB nominal,
+   then measured gain/mismatch/loading and frozen metadata. UCA max input is about
+   1.26 V RMS; PCM5102A can output 2.1 V RMS at full scale. The prior low-level
+   direct-cable smoke is not permission to skip this qualification or run full scale.
+   Headphone volume/monitor controls are not recording-gain controls.
+3. Prefer bounded direct-PCM output diagnostics first to separate DAC/ADC effects
+   from LC3. This needs a new valid-I2S sink-owner diagnostic, not raw GPIO writes,
+   and must enforce busy/cancel/timeout/cleanup and electrical safety. Fresh nonce
+   return audio can support PB-041 functional presence evidence, but not identify
+   DAC model or prove DC rail voltage. Never repurpose analyzer CH3 as a drive pin.
+4. Measure silence floor, clipping/headroom, left/right response, gain/polarity,
+   channel mismatch, crosstalk, frequency response and capture-rate stability.
+   Establish uncertainty and repeatability, then freeze finite measurement limits
+   with deliberately introduced defect controls. New fidelity/SNR/THD limits are
+   product decisions, not invented numbers inferred from one good recording.
+5. Preserve existing PB-025 qualification: two clean 130 s captures, reviewed
+   identity/metadata and human-frozen limits. Existing qualification format and
+   SA1 signal oracle remain separate from arbitrary corpus audio. No xrun, warning,
+   short capture, USB reset or WAV repair is silently accepted.
+
+### T1/W1/A1: connect the layers without losing independence
+
+- First frozen playback entry: an opt-in Linux HCI-central mode, preserving the
+  existing sine default. Bind verified case/profile/layout before acquisition.
+  Expand endpoint/QoS handling for both actual profiles; send no container bytes.
+  Implement explicit finite EOF and checked full writes. Any partial Mode A
+  submission fails the row with both streams' evidence. No encoder fallback or
+  undeclared release-tail frames. Use the session-bound second XIAO as central,
+  not host adapters or human-operated sources.
+- Start with 10 ms distinct-L/R and silent-channel controls, then both durations
+  and mono/Mode A/Mode B. The standalone source can later gain a separate sealed
+  payload mode; do not replace its accepted HIL signal recipe or SA1 oracle.
+- Do not loop a short stateful encoded clip midstream and reuse its cold-start
+  expectation. For long independent-corpus runs, generate a continuous sequence
+  with declared guard/envelope construction, state and tails. Current adapter's
+  4,800,000-sample bound is 100 s: a new 130 s corpus stimulus requires deliberate
+  bounded extension and resource/runtime verification, not an unexplained override.
+  Existing long HIL qualification rows do not require that corpus extension.
+- Source writes/completions prove submission, not peer delivery. PB-047 needs
+  receive-side content/event evidence and fresh session identity. Keep existing
+  per-stream transport gates intact; do not replace RF accounting with a nice WAV.
+- Derive post-volume/rate/ASRC words using independent math and declared control
+  history. Conditioning on observed DUT correction values proves processing
+  given those inputs, not controller correctness. PB-045/046 remain separate
+  arithmetic/clock-model evidence. Account for permitted codec differences when
+  propagating to digital output; direct-PCM tests isolate DSP exactly.
+- ADC analysis starts with a calibrated gain/channel mapping, one onset alignment
+  and explicit capture-versus-output sample-clock mapping with uncertainty. Avoid
+  per-window resynchronization or nonlinear time warping that hides gaps, drift or
+  repeated data. Use channel-specific tone/marker detection, level/clipping,
+  dropout/burst and transition metrics, rather than PCM byte equality.
+- PCM sample count on I2S, ADC capture samples and source samples are not
+  interchangeable. USB capture latency is not media presentation latency. Any
+  source-to-analog timing claim requires PB-049's separate clock/reference budget.
+
+### Evidence and readiness gates
+
+Every row binds source/corpus/profile hashes, expected artifact identities, session
+nonce, probe/USB/ALSA role evidence, exact candidate images/configuration, known
+gain/control history, intended/submitted/received interval counts, raw WAV/I2S
+captures, capture diagnostics, analysis version and uncertainty. Keep independent
+verdicts for decoder, routing/session, delivery, DSP/I2S and analog behavior.
+
+PB-044 needs reviewed numeric comparison/observation rules before Ready. PB-025
+needs actual input-control and electrical/pad characterization before Ready.
+PB-041 still needs its consequential safe-return-path/presence decision and fresh
+fixture evidence. PB-047/048 keep their existing sequencing dependencies; PB-026
+requires qualified capture. No item is started, marked Ready or accepted by this
+planning section. No new hardware action, source fix or acceptance-limit change
+was performed while writing it.

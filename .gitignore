@@ -14,6 +14,14 @@ __pycache__/
 .cache/
 # New per-suite native CDB is generated at configure, not portable evidence.
 /tests/unit/clock_loop/compile_commands.json
+/tests/native/lc3_decode/compile_commands.json
+/tests/target/audio_words/compile_commands.json
+/tests/target/lc3_decode/compile_commands.json
+/tests/unit/audio_sdu_trace/compile_commands.json
+/tests/unit/audio_word_pipeline/compile_commands.json
+
+# Private local graph index, not source or validation evidence.
+/.codebase-memory/
 
 # Twister output
 twister-out*/

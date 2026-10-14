@@ -34,12 +34,19 @@ teardown order.
 import argparse
 import sys
 import time
+import math
+from pathlib import Path
+import secrets
+import signal
+import json
 
 import bap_central_policy
 import bap_central_device
 import bap_central_endpoint
 import bap_central_security
 import bap_central_session
+from bap_central_corpus import FrozenSource
+from lc3_reference import CorpusError
 
 # Force unbuffered stdout so errors in D-Bus callbacks are visible.
 try:
@@ -80,10 +87,19 @@ class CentralCleanup:
             self._stages[stage] = fn
 
     def run(self):
+        failures = []
         for stage in self.ORDER:
             fn = self._stages.pop(stage, None)
             if fn is not None:
-                fn()
+                try:
+                    fn()
+                except BaseException as error:
+                    failures.append((stage, error))
+        if failures:
+            raise RuntimeError(
+                "cleanup failed: "
+                + "; ".join(f"{stage}: {error}" for stage, error in failures)
+            )
 
 
 def build_parser():
@@ -134,6 +150,36 @@ def build_parser():
         "re-pairing, and require Paired + Connected state before BAP "
         "configuration (T8 reconnect rows).",
     )
+    corpus = parser.add_mutually_exclusive_group()
+    corpus.add_argument(
+        "--corpus-source", help="Finite indexed mono source (requires --mono)"
+    )
+    corpus.add_argument(
+        "--corpus-route",
+        choices=("distinct_lr", "left_only", "right_only", "noise_vs_envelope"),
+        help="Finite indexed stereo route",
+    )
+    parser.add_argument("--corpus-profile", choices=("10ms", "7p5ms"), default="10ms")
+    parser.add_argument(
+        "--corpus-root",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "tests/fixtures/lc3_reference",
+    )
+    parser.add_argument(
+        "--corpus-evidence",
+        type=Path,
+        help="New absolute external submission-evidence directory",
+    )
+    parser.add_argument(
+        "--corpus-barrier",
+        type=Path,
+        help="Wait for fresh nonce acknowledgment file before finite data starts",
+    )
+    parser.add_argument(
+        "--corpus-verify-only",
+        action="store_true",
+        help="Verify finite selection without D-Bus or hardware",
+    )
     return parser
 
 
@@ -167,7 +213,59 @@ def _import_dbus():
 
 
 def main():
-    args = build_parser().parse_args()
+    parser = build_parser()
+    args = parser.parse_args()
+    source = None
+    stream = None
+    nonce = None
+    if args.corpus_source or args.corpus_route:
+        mode = "mono" if args.mono else "stereo_b" if args.stereo else "stereo_a"
+        try:
+            source = FrozenSource.load(
+                args.corpus_root,
+                args.corpus_profile,
+                mode,
+                source=args.corpus_source,
+                route=args.corpus_route,
+            )
+        except (CorpusError, OSError) as error:
+            parser.error(str(error))
+        if args.corpus_verify_only:
+            print(
+                f"[main] Verified finite corpus: mode={source.mode} profile={source.profile} "
+                f"events={source.count} octets/channel={source.octets} sources={source.source_ids}"
+            )
+            return
+        evidence = args.corpus_evidence
+        repository = Path(__file__).resolve().parents[1]
+        if (
+            evidence is None
+            or not evidence.is_absolute()
+            or not evidence.parent.is_dir()
+            or evidence.exists()
+            or evidence.is_symlink()
+            or evidence.resolve().is_relative_to(repository)
+            or evidence.resolve().is_relative_to(args.corpus_root.resolve())
+        ):
+            parser.error(
+                "frozen source requires new absolute external --corpus-evidence directory"
+            )
+        nonce = secrets.token_hex(16)
+        if args.corpus_barrier is not None:
+            barrier = args.corpus_barrier
+            if (
+                not barrier.is_absolute()
+                or not barrier.parent.is_dir()
+                or barrier.exists()
+                or barrier.is_symlink()
+                or barrier.resolve().is_relative_to(repository)
+            ):
+                parser.error("corpus barrier must be a new absolute external file")
+        args.duration = math.ceil(source.count * source.frame_us / 1e6) + 10
+    elif (
+        args.corpus_verify_only or args.corpus_evidence or args.corpus_profile != "10ms"
+    ):
+        parser.error("corpus options require --corpus-source or --corpus-route")
     hci_path = "/org/bluez/" + args.adapter
 
     # Extract HCI device index from adapter name (e.g. "hci1" -> 1).
@@ -182,7 +280,13 @@ def main():
     _dbus, _dbus_service, _GLib = _import_dbus()
 
     # Create D-Bus classes (closures capture the real dbus module).
-    BAPSourceEndpoint = bap_central_endpoint.make_endpoint_class(_dbus, _dbus_service)
+    BAPSourceEndpoint = (
+        bap_central_endpoint.make_endpoint_class(
+            _dbus, _dbus_service, profile=source.profile
+        )
+        if source
+        else bap_central_endpoint.make_endpoint_class(_dbus, _dbus_service)
+    )
     JustWorksAgent = bap_central_security.make_agent_class(_dbus, _dbus_service)
 
     # ── Connect to system bus ────────────────────────────────────────
@@ -190,6 +294,11 @@ def main():
     print("[main] Connected to D-Bus system bus")
 
     cleanup = CentralCleanup()
+
+    def cancel_frozen(signum, frame):
+        raise KeyboardInterrupt("finite source cancelled")
+
+    old_term = signal.signal(signal.SIGTERM, cancel_frozen) if source else None
     try:
         # ── 1. Register pairing agent ────────────────────────────────
         agent, agent_mgr = bap_central_security.register_agent(
@@ -203,6 +312,7 @@ def main():
         media = _dbus.Interface(
             bus.get_object("org.bluez", hci_path), "org.bluez.Media1"
         )
+        profile_kwargs = {"profile": source.profile} if source else {}
         endpoint = bap_central_endpoint.register_endpoint(
             media,
             bus,
@@ -210,6 +320,7 @@ def main():
             BAPSourceEndpoint,
             stereo=args.stereo,
             mono=args.mono,
+            **profile_kwargs,
         )
         cleanup.register(
             "endpoint", lambda: bap_central_endpoint.unregister_endpoint(media)
@@ -430,22 +541,70 @@ def main():
         transports, stream_mode, sdu_size = bap_central_endpoint.acquire_transports(
             bus, _dbus, _GLib, endpoint
         )
-        cleanup.register(
-            "transports",
-            lambda: bap_central_endpoint.release_transports(
-                bus, _dbus, list(endpoint.transports), endpoint
-            ),
-        )
+
+        def release_owned_transports():
+            # Finite mode owns duplicate sockets, so stop it before release.
+            # Existing sine teardown still releases first and preserves tail.
+            if source and stream is not None:
+                try:
+                    stream.stop_writer()
+                finally:
+                    bap_central_endpoint.release_transports(
+                        bus, _dbus, list(endpoint.transports), endpoint
+                    )
+            else:
+                bap_central_endpoint.release_transports(
+                    bus, _dbus, list(endpoint.transports), endpoint
+                )
+
+        cleanup.register("transports", release_owned_transports)
 
         # ── 8. Stream LC3 SDUs every 10 ms ───────────────────────────
-        print(
-            "[main] Streaming {:.0f} Hz sine for {} s...".format(
-                args.freq, args.duration
+        if source:
+            bap_central_endpoint.refresh_frozen_transports(
+                bus, _dbus, endpoint.transports, source.profile
             )
-        )
-        stream = bap_central_session.StreamSession(
-            endpoint.transports, stream_mode, args.freq, args.duration
-        )
+            if args.corpus_barrier is not None:
+                print(
+                    f"CORPUS_READY nonce={nonce} profile={source.profile} events={source.count}",
+                    flush=True,
+                )
+                barrier_deadline = time.monotonic() + 15
+                while not args.corpus_barrier.is_file():
+                    if time.monotonic() >= barrier_deadline:
+                        print("[error] Receiver arm barrier timed out")
+                        raise bap_central_session.CentralError(
+                            "receiver arm barrier timeout"
+                        )
+                    _GLib.MainContext.default().iteration(False)
+                    time.sleep(0.01)
+                acknowledgment = json.loads(args.corpus_barrier.read_text())
+                if acknowledgment != {"nonce": nonce}:
+                    print("[error] Receiver arm barrier nonce mismatch")
+                    raise bap_central_session.CentralError(
+                        "receiver arm barrier nonce mismatch"
+                    )
+            print(
+                f"[main] Streaming finite frozen corpus, nonce={nonce}, {source.count} events..."
+            )
+            stream = bap_central_session.FrozenStreamSession(
+                endpoint.transports,
+                stream_mode,
+                source,
+                args.corpus_evidence,
+                nonce,
+                lambda: _GLib.MainContext.default().iteration(False),
+            )
+            endpoint.before_close = stream.stop_writer
+        else:
+            print(
+                "[main] Streaming {:.0f} Hz sine for {} s...".format(
+                    args.freq, args.duration
+                )
+            )
+            stream = bap_central_session.StreamSession(
+                endpoint.transports, stream_mode, args.freq, args.duration
+            )
         cleanup.register("writer", stream.stop_writer)
         stream.start()
         stream.run()
@@ -466,7 +625,14 @@ def main():
         # the finally owner releases every acquired resource, then exit 1.
         sys.exit(1)
     finally:
-        cleanup.run()
+        try:
+            cleanup.run()
+        finally:
+            if old_term is not None:
+                signal.signal(signal.SIGTERM, old_term)
+
+    if source and stream is not None and getattr(stream, "cleanup_error", None):
+        sys.exit(1)
 
     print("[main] Exiting")
 

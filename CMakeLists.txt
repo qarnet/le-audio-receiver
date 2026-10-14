@@ -29,6 +29,11 @@ target_sources(app PRIVATE
   src/audio_offload.c
 )
 target_link_options(app INTERFACE -Wl,--wrap=bt_audio_data_parse)
+if(CONFIG_HIL_LC3_SDU_TRACE)
+  target_sources(app PRIVATE src/audio_sdu_trace.c src/audio_sdu_trace_adapter.c
+    src/audio_sdu_trace_shell.c)
+  target_link_options(app INTERFACE -Wl,--wrap=audio_stream_session_recv)
+endif()
 
 zephyr_sources_ifdef(CONFIG_AUDIO_PERF_MEASUREMENT src/audio_perf.c)
 

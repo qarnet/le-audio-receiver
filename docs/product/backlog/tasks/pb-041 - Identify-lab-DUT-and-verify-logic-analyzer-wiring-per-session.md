@@ -4,7 +4,7 @@ title: Identify lab DUT and verify logic-analyzer wiring per session
 status: Blocked
 assignee: []
 created_date: '2026-09-25 20:45'
-updated_date: '2026-10-04 05:00'
+updated_date: '2026-10-11 21:43'
 labels:
   - 'size:L'
   - 'area:hil'
@@ -13,7 +13,7 @@ labels:
 dependencies: []
 references:
   - docs/testing/logic-analyzer-setup.md
-  - docs/development/independent-audio-validation-plan.md
+  - docs/development/audio-validation-handoff-20260925.md
 priority: p2
 type: feature
 ordinal: 38000
@@ -46,7 +46,7 @@ Preferred design: host arms bounded capture, sends fresh per-attempt nonce to on
 
 Three-wire BCLK/WSEL/DIN has no DAC identity/ACK. MCU output readback, input loading and rail-high cannot distinguish functional DAC from open connector or powered harness. A new sense/ID connection or safe analog return is a design decision, not an implemented capability. Software PCM mute does not protect arbitrary pin patterns; no current MCU-driven analog DAC mute was found.
 
-Related, not automatic dependencies: PB-033 session foundation; PB-035/PB-036 HIL integration; PB-023/PB-025 analog qualification. Active audio validation plan: docs/development/independent-audio-validation-plan.md.
+Related, not automatic dependencies: PB-033 session foundation; PB-035/PB-036 HIL integration; PB-023/PB-025 analog qualification. Separate audio testing handoff: docs/development/audio-validation-handoff-20260925.md.
 
 ### Open questions
 Which exact DAC breakout and analyzer model/input limits are connected, and is analyzer ground confirmed? Which analog mute or downstream-disconnection procedure is safe? Does the user require an added hardware presence sensor/ID or analog return for automatic DAC attachment proof, or accept explicit unknown plus physical attestation with unchanged wiring? Which diagnostics must be available in each firmware role, especially HCI mode? Fix command schema, waveform amplitude/duration, acquisition limits and evidence-schema version during refinement. Keep Backlog until these consequential safety/product choices are resolved.
@@ -69,4 +69,8 @@ Which exact DAC breakout and analyzer model/input limits are connected, and is a
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-04 scope recovery: active nonce-output acceptance requires current physical analog mute/downstream-disconnection and ground/input-limit attestation plus owner decision whether unchanged three-wire wiring with explicit unknown DAC presence is accepted or added sense/return mechanism required. docs/testing/logic-analyzer-setup.md:62-81,167-179,198-210 and296-306 prohibit guessing these; 2026-09-27 attestation is historical. No new active hardware diagnostics or automatic presence claim authorized by unresolved wiring. Firmware/host shape and physical acceptance stay held pending those consequential safety/product decisions; not merely unknown Kconfig.
+
+2026-10-05 owner direction: Wait for incoming ADC; keep PB-041 Blocked. Before any analog return-path work, identify actual ADC model and input limits, establish safe wiring, and retain fresh evidence. I2S output alone provides no DAC acknowledgment or presence proof; do not claim either from current three-wire wiring.
+
+2026-10-11 owner requests entire corpus/UCA222 follow-up execution. ADC now live as USB 08bb:2902 PCM2902; read-only mixer inventory has playback controls and channel maps, no capture gain/AGC controls. Fresh DAC/supply/pad/ground declaration and agreed functional-return versus model-identity evidence remain prerequisites for active nonce output. No diagnostic excitation, presence claim or unblock transition performed.
 <!-- SECTION:NOTES:END -->

@@ -113,6 +113,18 @@ config AUDIO_ACCEPTANCE_DIAGNOSTICS
 	  fault-handler gating is the separate
 	  CONFIG_FLPR_ACCEPTANCE_DIAGNOSTICS option.
 
+config HIL_LC3_SDU_TRACE
+	bool "Bounded acceptance-only raw LC3 SDU observation"
+	default n
+	depends on SOC_NRF54L15 && SHELL && LIBLC3 && BT && USE_SEGGER_RTT
+	select CRC
+	help
+	  Stream raw admitted receive callbacks as nonblocking whole RTT records,
+	  with explicit dropped/oversize counts, expiry and nonce ownership.
+	  No formatted logging occurs in the receive path. Seal and export UART
+	  totals after capture; the host retains and checks metadata/payload CRCs.
+	  Disabled in ordinary images; does not prove PCM, analog or timing.
+
 config HIL_BAP_ENABLE_TRACE
 	bool "HIL BAP enable callback trace"
 	default n

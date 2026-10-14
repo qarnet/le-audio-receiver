@@ -139,6 +139,92 @@ class TestConstants(unittest.TestCase):
 
 
 class TestSelectProperties(unittest.TestCase):
+    def test_frozen_profiles_return_exact_encoded_duration_octets_and_qos(self):
+        for profile, interval, octets, duration in (
+            ("10ms", 10000, 120, 1),
+            ("7p5ms", 7500, 90, 0),
+        ):
+            for channel in (1, 2, 3):
+                with self.subTest(profile=profile, channel=channel):
+                    dbus = fakes.FakeDbusModule()
+                    cls = ep.make_endpoint_class(
+                        dbus, fakes.FakeServiceModule(), profile=profile
+                    )
+                    endpoint = cls(
+                        fakes.FakeBus(), ep.ENDPOINT_PATH, stereo=channel == 3
+                    )
+                    result, _ = capture(
+                        lambda: endpoint.SelectProperties(
+                            {"ChannelAllocation": channel}
+                        )
+                    )
+                    expected = bytes(
+                        [
+                            2,
+                            1,
+                            8,
+                            2,
+                            2,
+                            duration,
+                            3,
+                            4,
+                            octets,
+                            0,
+                            5,
+                            3,
+                            channel,
+                            0,
+                            0,
+                            0,
+                        ]
+                    )
+                    self.assertEqual(bytes(result["Capabilities"]), expected)
+                    self.assertEqual(int(result["QoS"]["Interval"]), interval)
+                    self.assertEqual(
+                        int(result["QoS"]["SDU"]), octets * (2 if channel == 3 else 1)
+                    )
+                    properties = {
+                        "Codec": 6,
+                        "Configuration": list(expected),
+                        "QoS": {
+                            "Interval": interval,
+                            "SDU": octets * (2 if channel == 3 else 1),
+                        },
+                    }
+                    capture(lambda: endpoint.SetConfiguration(TP1, properties))
+                    # The externally returned configuration must admit a valid
+                    # retry after a different actual profile is refused.
+                    other = bytearray(expected)
+                    other[5] ^= 1
+                    other_endpoint = cls(
+                        fakes.FakeBus(), ep.ENDPOINT_PATH, stereo=channel == 3
+                    )
+                    with self.assertRaises(dbus.exceptions.DBusException):
+                        capture(
+                            lambda: other_endpoint.SetConfiguration(
+                                TP1, dict(properties, Configuration=list(other))
+                            )
+                        )
+                    capture(lambda: other_endpoint.SetConfiguration(TP1, properties))
+
+    def test_frozen_transport_refuses_actual_codec_and_qos_mismatch(self):
+        dbus = fakes.FakeDbusModule()
+        cls = ep.make_endpoint_class(dbus, fakes.FakeServiceModule(), profile="10ms")
+        good = {
+            "Codec": 6,
+            "Configuration": list(ltv_config(1)),
+            "QoS": {"Interval": 10000, "SDU": 120},
+        }
+        for changed in (
+            dict(good, Codec=0),
+            dict(good, QoS={"Interval": 7500, "SDU": 90}),
+            {"Configuration": good["Configuration"]},
+        ):
+            endpoint = cls(fakes.FakeBus(), ep.ENDPOINT_PATH, mono=True)
+            with self.assertRaises(dbus.exceptions.DBusException):
+                capture(lambda: endpoint.SetConfiguration(TP1, changed))
+            capture(lambda: endpoint.SetConfiguration(TP1, good))
+
     def _select(self, channel_alloc, stereo_caps=False):
         bus, dbus, endpoint = make_endpoint()
         props = {
@@ -244,6 +330,42 @@ class TestSetConfiguration(unittest.TestCase):
 
 
 class TestAcquireTransports(unittest.TestCase):
+    def test_cancelled_partial_acquire_closes_taken_and_late_fds(self):
+        bus, dbus, endpoint = make_endpoint()
+        self._queue(endpoint, [(TP1, 1), (TP2, 2)])
+        r1, w1 = os.pipe()
+        r2, w2 = os.pipe()
+        os.close(r1)
+        os.close(r2)
+        late = []
+        transport_iface(bus, TP1).script(
+            "Acquire", lambda *a, **k: k["reply_handler"](w1, 0, 120)
+        )
+
+        def cancelled(*a, **k):
+            late.append(k["reply_handler"])
+            raise KeyboardInterrupt("cancel during second acquisition")
+
+        transport_iface(bus, TP2).script("Acquire", cancelled)
+        with self.assertRaises(KeyboardInterrupt):
+            capture(
+                lambda: ep.acquire_transports(
+                    bus,
+                    dbus,
+                    fakes.FakeGLib,
+                    endpoint,
+                    config_timeout_s=0.1,
+                    grace_s=0,
+                    acquire_timeout_s=0.1,
+                )
+            )
+        with self.assertRaises(OSError):
+            os.fstat(w1)
+        late[0](w2, 0, 120)
+        with self.assertRaises(OSError):
+            os.fstat(w2)
+        capture(endpoint.Release)
+
     def _queue(self, endpoint, paths_chans):
         for tp, ch in paths_chans:
             endpoint.SetConfiguration(tp, {"Configuration": list(ltv_config(ch))})

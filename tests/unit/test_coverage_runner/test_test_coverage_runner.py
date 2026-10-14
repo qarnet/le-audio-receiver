@@ -1324,7 +1324,7 @@ class RunnerInventoryDiscovery(unittest.TestCase):
 
 
 class RunnerTraceFlags(unittest.TestCase):
-    """Per-suite gcovr trace flags: only the ltv_bounds trace (and the
+    """Per-suite gcovr trace flags: only guard/SDU trace suites (and the
     final merge) carries --include-internal-functions; every other suite
     trace keeps the default filtering.  The fake gcovr emulates the real
     gcovr 8.4 "__"-name filter boundary; recorded argv and surviving
@@ -1333,7 +1333,7 @@ class RunnerTraceFlags(unittest.TestCase):
     def _suites_fixture(self):
         fx = RunnerFixture()
         self.addCleanup(fx.cleanup)
-        for suite in ("fake_suite", "ltv_bounds"):
+        for suite in ("fake_suite", "ltv_bounds", "audio_sdu_trace"):
             os.makedirs(os.path.join(fx.repo, "tests", "unit", suite), exist_ok=True)
             with open(
                 os.path.join(fx.repo, "tests", "unit", suite, "testcase.yaml"),
@@ -1380,9 +1380,15 @@ class RunnerTraceFlags(unittest.TestCase):
                 by_suite[name] = inv
             self.assertEqual(
                 sorted(by_suite),
-                sorted(["trace_fake_suite.json", "trace_ltv_bounds.json"]),
+                sorted(
+                    [
+                        "trace_fake_suite.json",
+                        "trace_ltv_bounds.json",
+                        "trace_audio_sdu_trace.json",
+                    ]
+                ),
             )
-            # Exactly the ltv_bounds trace relaxes the internal filter.
+            # Both real wrapper suites relax the internal filter.
             self.assertIn(
                 "--include-internal-functions",
                 by_suite["trace_ltv_bounds.json"],
@@ -1391,10 +1397,21 @@ class RunnerTraceFlags(unittest.TestCase):
                 "--include-internal-functions",
                 by_suite["trace_fake_suite.json"],
             )
-            # And only ltv_bounds: plain fixture suites carry no flag.
+            self.assertIn(
+                "--include-internal-functions", by_suite["trace_audio_sdu_trace.json"]
+            )
+            # Plain fixture suites retain the original filter.
             self.assertEqual(
-                [inv for inv in traces if "--include-internal-functions" in inv],
-                [by_suite["trace_ltv_bounds.json"]],
+                sorted(
+                    inv[-1] for inv in traces if "--include-internal-functions" in inv
+                ),
+                sorted(
+                    inv[-1]
+                    for inv in (
+                        by_suite["trace_ltv_bounds.json"],
+                        by_suite["trace_audio_sdu_trace.json"],
+                    )
+                ),
             )
             # Merge carries the literal flag exactly once.
             self.assertEqual(merges[0].count("--include-internal-functions"), 1)
@@ -1410,6 +1427,18 @@ class RunnerTraceFlags(unittest.TestCase):
                     "functions": [
                         {
                             "name": "__wrap_bt_audio_data_parse",
+                            "execution_count": 1,
+                        }
+                    ],
+                }
+            )
+            template["files"].append(
+                {
+                    "file": "src/audio_sdu_trace_adapter.c",
+                    "lines": [{"line_number": 18, "count": 1, "branches": []}],
+                    "functions": [
+                        {
+                            "name": "__wrap_audio_stream_session_recv",
                             "execution_count": 1,
                         }
                     ],
@@ -1441,6 +1470,13 @@ class RunnerTraceFlags(unittest.TestCase):
             self.assertEqual(
                 wrapper[0].get("lines"), {"covered": 1, "total": 1}, wrapper[0]
             )
+            adapter = [
+                f
+                for f in summary.get("files", [])
+                if f.get("file", "").endswith("audio_sdu_trace_adapter.c")
+            ]
+            self.assertEqual(len(adapter), 1)
+            self.assertEqual(adapter[0].get("functions"), {"covered": 1, "total": 1})
             # Negative control inside the same summary: the filtered
             # fixture function names still appear with nonzero counts.
             plain = [

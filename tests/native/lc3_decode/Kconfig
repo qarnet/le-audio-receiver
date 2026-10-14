@@ -1,0 +1,5 @@
+mainmenu "Independent LC3 decode harness"
+config BSIM_SINK_POOL_LIMIT
+    int
+    default 2
+source "Kconfig.zephyr"

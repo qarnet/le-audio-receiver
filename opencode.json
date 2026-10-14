@@ -1,8 +1,13 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "executor": {
+      "model": "ollama-cloud/glm-5.3-flash"
+    }
+  },
   "references": {
     "le-audio-resources": {
-      "path": "~/Nextcloud/Development-Resources/le-audio/Bluetooth",
+      "path": "/mnt/cloud/general/Development-Resources/le-audio/Bluetooth",
       "description": "External Bluetooth/LC3 reference library. Start with README.md; ASSESSMENT.md covers independent codec tests, AUDIO-TESTING-RESEARCH.md covers test boundaries, FLPR-OFFLOAD-RESEARCH.md covers offload measurement, and agent-reference/ contains searchable extracts. Treat vendor materials as read-only; older reports are versioned research snapshots, not current acceptance."
     },
     "nix-nrf-dev": {

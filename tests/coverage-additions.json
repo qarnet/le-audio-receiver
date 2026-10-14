@@ -6,6 +6,21 @@
    "lines": [13, 13],
    "branches": [12, 12],
    "functions": [1, 1]
+  },
+  "src/audio_sdu_trace.c": {
+   "lines": [88, 92],
+   "branches": [75, 82],
+   "functions": [7, 7]
+  },
+  "src/audio_sdu_trace_adapter.c": {
+   "lines": [9, 9],
+   "branches": [10, 18],
+   "functions": [1, 1]
+  },
+  "src/audio_sdu_trace_shell.c": {
+   "lines": [33, 35],
+   "branches": [10, 12],
+   "functions": [3, 3]
   }
  }
 }

@@ -17,6 +17,9 @@ import ctypes.util
 import math
 import os
 import time
+from pathlib import Path
+
+from bap_central_corpus import CorpusStreamError, FiniteWriter
 
 import bap_central_writer
 
@@ -285,3 +288,60 @@ class StreamSession:
                     "[cleanup] Teardown tail: {} frames written after the "
                     "duration (release window)".format(self._writer.tail_frames)
                 )
+
+
+class FrozenStreamSession:
+    """Opt-in finite source; no native encoder or undeclared teardown frames."""
+
+    def __init__(self, transports, stream_mode, source, evidence, nonce, pump):
+        if stream_mode != source.mode or any(
+            t.get("frame_us") != source.frame_us
+            or t.get("frame_bytes") != source.octets
+            for t in transports
+        ):
+            print(
+                "[error] Acquired transport does not match frozen corpus profile/mode"
+            )
+            raise CentralError("frozen transport profile/mode mismatch")
+        self.source = source
+        self.pump = pump
+        try:
+            self.writer = FiniteWriter(
+                source, transports, nonce=nonce, evidence=Path(evidence)
+            )
+        except (CorpusStreamError, OSError) as error:
+            print(f"[error] Frozen transport setup failed: {error}")
+            raise CentralError(str(error)) from error
+        self.cleanup_error = None
+
+    def start(self):
+        try:
+            self.writer.start()
+        except Exception as error:
+            print(f"[error] Frozen source setup failed: {error}")
+            raise CentralError(str(error)) from error
+
+    def run(self):
+        deadline = time.monotonic() + self.source.count * self.source.frame_us / 1e6 + 5
+        try:
+            while not self.writer.join(timeout_s=0):
+                if time.monotonic() >= deadline:
+                    self.writer.stop()
+                    raise RuntimeError("finite source whole-run budget exhausted")
+                self.pump()
+                time.sleep(0.005)
+            if self.writer.error is not None or not self.writer.complete:
+                raise RuntimeError(self.writer.error or "finite submission incomplete")
+        except (Exception, KeyboardInterrupt) as error:
+            self.writer.stop()
+            print(f"[error] Frozen source failed: {error}")
+            raise CentralError(str(error)) from error
+        print(
+            f"[main] Frozen source submitted {self.writer.frames} finite events; receiver delivery unproved"
+        )
+
+    def stop_writer(self):
+        self.writer.stop()
+        if not self.writer.join(timeout_s=2):
+            self.cleanup_error = "finite writer did not stop within cleanup budget"
+            print(f"[error] {self.cleanup_error}")

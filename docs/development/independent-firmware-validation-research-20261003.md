@@ -32,7 +32,7 @@ choose or install one.
 
 | Alias | Declared path |
 | --- | --- |
-| `le-audio-resources` | `~/Nextcloud/Development-Resources/le-audio/Bluetooth` |
+| `le-audio-resources` | `/mnt/cloud/general/Development-Resources/le-audio/Bluetooth` |
 | `ncs` | `~/ncs/v3.4.1` |
 | `nix-nrf-dev` | `../nix-nrf-dev` |
 

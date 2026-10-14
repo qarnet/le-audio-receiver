@@ -20,6 +20,7 @@ Release/ClearConfiguration never recursively unregister.
 import os
 import sys
 import time
+import struct
 
 
 class CentralError(Exception):
@@ -116,6 +117,119 @@ LC3_CONFIG_STEREO = bytes(
 FRAME_BYTES = 120  # 96 kbps @ 48k/10ms mono
 
 
+def profile_shape(profile):
+    if profile is None or profile == "10ms":
+        return 10000, 120, 1
+    if profile == "7p5ms":
+        return 7500, 90, 0
+    raise ValueError("unsupported frozen codec profile")
+
+
+def profile_caps(stereo, profile):
+    if profile is None:
+        return LC3_CAPS_STEREO if stereo else LC3_CAPS
+    us, octets, duration = profile_shape(profile)
+    return bytes(
+        [
+            3,
+            1,
+            0x80,
+            0,
+            2,
+            2,
+            1 << duration,
+            2,
+            3,
+            2 if stereo else 1,
+            5,
+            4,
+            octets,
+            0,
+            octets,
+            0,
+        ]
+    )
+
+
+def selected_config(channel, profile):
+    us, octets, duration = profile_shape(profile)
+    return bytes(
+        [2, 1, 8, 2, 2, duration, 3, 4, octets, 0, 5, 3, channel & 0xFF, 0, 0, 0]
+    )
+
+
+def configuration_fields(configuration):
+    fields, offset = {}, 0
+    while offset < len(configuration):
+        length = configuration[offset]
+        end = offset + 1 + length
+        if length < 1 or end > len(configuration):
+            return None
+        kind = configuration[offset + 1]
+        if kind in fields:
+            return None
+        fields[kind] = configuration[offset + 2 : end]
+        offset = end
+    return fields
+
+
+def matches_profile(configuration, profile):
+    """Admission for opt-in frozen source: inspect actual negotiated LC3 shape."""
+    fields = configuration_fields(configuration)
+    if fields is None:
+        return False
+    us, octets, duration = profile_shape(profile)
+    return (
+        fields.get(1) == b"\x08"
+        and fields.get(2) == bytes([duration])
+        and fields.get(4) == struct.pack("<H", octets)
+        and fields.get(3, b"") in (struct.pack("<I", n) for n in (1, 2, 3))
+        and fields.get(5, b"\x01") == b"\x01"
+    )
+
+
+def frozen_transport_properties(properties, profile):
+    configuration = bytes(bytearray(properties.get("Configuration", [])))
+    if int(properties.get("Codec", -1)) != LC3_CODEC or not matches_profile(
+        configuration, profile
+    ):
+        raise ValueError("frozen codec/configuration mismatch")
+    fields = configuration_fields(configuration)
+    if fields is None:
+        raise ValueError("frozen codec/configuration mismatch")
+    channel = int.from_bytes(fields[3], "little")
+    us, octets, duration = profile_shape(profile)
+    qos = dict(properties.get("QoS", {}))
+    actual_interval = int(qos.get("Interval", -1))
+    actual_sdu = int(qos.get("SDU", -1))
+    if actual_interval != us or actual_sdu != octets * (2 if channel == 3 else 1):
+        raise ValueError("frozen negotiated QoS mismatch")
+    return {
+        "frame_us": actual_interval,
+        "frame_bytes": octets,
+        "codec": int(properties["Codec"]),
+        "configuration_hex": configuration.hex(),
+        "qos": {str(k): int(v) for k, v in qos.items()},
+    }
+
+
+def refresh_frozen_transports(bus, dbus_mod, transports, profile):
+    """Read current public transport properties immediately before first write."""
+    for transport in transports:
+        properties = dbus_mod.Interface(
+            bus.get_object("org.bluez", transport["path"]),
+            "org.freedesktop.DBus.Properties",
+        )
+        try:
+            actual = frozen_transport_properties(
+                properties.GetAll("org.bluez.MediaTransport1"), profile
+            )
+        except Exception as error:
+            print(f"[error] Frozen transport properties failed: {error}")
+            raise CentralError(str(error)) from error
+        transport.update(actual)
+
+
 # ── Helpers (used inside the D-Bus class) ───────────────────────────────
 
 
@@ -148,7 +262,7 @@ def _dict_items(dbus_dict):
 # ── D-Bus class factory (requires dbus/dbus_service in scope) ───────────
 
 
-def make_endpoint_class(dbus_mod, dbus_service_mod):
+def make_endpoint_class(dbus_mod, dbus_service_mod, profile=None):
     """Return a BAPSourceEndpoint class bound to the given dbus modules."""
 
     class _Rejected(dbus_mod.exceptions.DBusException):
@@ -173,6 +287,9 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
             self.path = path
             self.stereo = stereo
             self.mono = mono
+            self.frame_us, self.frame_bytes, _ = profile_shape(profile)
+            self.frozen_profile = profile
+            self.before_close = None
             # Mono selection reservation: one FL/FR SelectProperties can be
             # reserved before BlueZ calls SetConfiguration (BlueZ 5.86
             # bt_bap_select() invokes per-ASE selection concurrently for
@@ -202,6 +319,8 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
             and clears all records immediately (single owner per fd);
             never recursively unregisters."""
             print("[endpoint] Release")
+            if self.before_close is not None:
+                self.before_close()
             for t in self.transports + self._pending_transports:
                 if "fd" in t:
                     try:
@@ -220,6 +339,8 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
             """Called when the transport configuration is cleared."""
             print("[endpoint] ClearConfiguration({})".format(transport))
             tp = str(transport)
+            if self.before_close is not None:
+                self.before_close()
             for t in self.transports + self._pending_transports:
                 if t["path"] == tp:
                     if "fd" in t:
@@ -247,6 +368,13 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
             channels = p.get("ChannelAllocation", 0)
             if hasattr(channels, "__int__"):
                 channels = int(channels)
+            if profile is not None and (
+                (self.stereo and channels != 3)
+                or (not self.stereo and channels not in (1, 2))
+            ):
+                raise _Rejected(
+                    "org.bluez.Error.Rejected: frozen channel allocation mismatch"
+                )
 
             print(
                 "[endpoint] SelectProperties: caps={}".format(
@@ -289,12 +417,16 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
             # which channel this ASE carries.
             if channels == 0x03:
                 # Stereo Mode B (single ASE, both channels)
-                caps = LC3_CONFIG_STEREO
-                sdu = 240
+                caps = (
+                    LC3_CONFIG_STEREO
+                    if profile is None
+                    else selected_config(channels, profile)
+                )
+                sdu = self.frame_bytes * 2
             else:
                 # Mono ASE with the requested channel allocation (FL or FR).
                 # Build a config with the specific channel alloc LTV.
-                sdu = 120
+                sdu = self.frame_bytes
                 caps = bytes(
                     [
                         0x02,
@@ -315,6 +447,8 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
                         0x00,  # 4-byte LE
                     ]
                 )
+                if profile is not None:
+                    caps = selected_config(channels, profile)
 
             ret = dbus_mod.Dictionary(
                 {
@@ -329,7 +463,7 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
                             # PHY: 0x02 = 2M
                             "PHY": dbus_mod.Byte(0x02),
                             # Interval: 10000 us = 10 ms
-                            "Interval": dbus_mod.UInt32(10000),
+                            "Interval": dbus_mod.UInt32(self.frame_us),
                             # SDU: 120 (mono) or 240 (stereo Mode B) bytes
                             "SDU": dbus_mod.UInt16(sdu),
                             # Standard 48_4_1 QoS: retain the 40 ms presentation
@@ -405,6 +539,14 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
             """
             print("[endpoint] SetConfiguration enter", flush=True)
             p = dict(props)
+            actual = None
+            if profile is not None:
+                try:
+                    actual = frozen_transport_properties(p, profile)
+                except (ValueError, TypeError) as error:
+                    raise _Rejected(
+                        "org.bluez.Error.Rejected: " + str(error)
+                    ) from error
             tp = str(transport)
             print("[endpoint] SetConfiguration({})".format(tp), flush=True)
             print("[endpoint]  props={}".format(_to_plain(p, dbus_mod)), flush=True)
@@ -439,11 +581,26 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
                             )
                             break
                         i += ltv_len if ltv_len > 0 else 1
+                if profile is not None:
+                    fields = configuration_fields(bytes(bytearray(caps)))
+                    if fields is None:
+                        raise _Rejected(
+                            "org.bluez.Error.Rejected: frozen codec profile mismatch"
+                        )
+                    channel_alloc = int.from_bytes(fields[3], "little")
+                    if (self.stereo and channel_alloc != 3) or (
+                        not self.stereo and channel_alloc not in (1, 2)
+                    ):
+                        raise _Rejected(
+                            "org.bluez.Error.Rejected: frozen channel allocation mismatch"
+                        )
                 print(
                     "[endpoint]  parsed channel_alloc={:#04x}".format(channel_alloc),
                     flush=True,
                 )
             except Exception as e:  # noqa: BLE001
+                if profile is not None:
+                    raise
                 print("[endpoint]  LTV parse error: {}".format(e), flush=True)
 
             # Mono mode accepts exactly one transport with FL (0x01) or FR
@@ -486,6 +643,8 @@ def make_endpoint_class(dbus_mod, dbus_service_mod):
                     "channel_alloc": channel_alloc,
                 }
             )
+            if actual is not None:
+                self._pending_transports[-1]["actual_properties"] = actual
             self.config_done = True
 
             # Consume the reservation only after queue mutation succeeded;
@@ -512,13 +671,14 @@ def register_endpoint(
     path=ENDPOINT_PATH,
     stereo=False,
     mono=False,
+    profile=None,
 ):
     """RegisterEndpoint with the exact props (UUID/Codec/Caps);
     prints the registration line.  Returns the endpoint instance."""
     endpoint = endpoint_cls(bus, path, stereo=stereo, mono=mono)
     # Stereo Mode B advertises the two-channel capability blob; mono and
     # default Mode A both advertise the existing one-channel LC3_CAPS.
-    endpoint_caps = LC3_CAPS_STEREO if stereo else LC3_CAPS
+    endpoint_caps = profile_caps(stereo, profile)
     props = dbus_mod.Dictionary(
         {
             "UUID": dbus_mod.String(PAC_SOURCE_UUID),
@@ -600,8 +760,29 @@ def acquire_transports(
     acquired = []  # successful acquires
     acquire_errors = []  # (path, error) for failures
     acquire_done = [False]
+    accepting_replies = [True]
 
-    def _on_acquire_ok(fd_ufd, read_mtu, write_mtu, tp, channel_alloc):
+    def close_acquired(rec):
+        fd = rec.pop("fd", None)
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        try:
+            obj = bus.get_object("org.bluez", rec["path"])
+            dbus_mod.Interface(obj, "org.bluez.MediaTransport1").Release()
+        except Exception as error:
+            print(f"[error] Release({rec['path']}) failed: {error}", file=sys.stderr)
+
+    def abandon_acquire():
+        accepting_replies[0] = False
+        for rec in acquired:
+            close_acquired(rec)
+
+    def _on_acquire_ok(
+        fd_ufd, read_mtu, write_mtu, tp, channel_alloc, actual_properties=None
+    ):
         """Callback: Acquire reply received.
 
         dbus-python passes each D-Bus OUT arg as a positional argument,
@@ -612,13 +793,18 @@ def acquire_transports(
             iso_fd = fd_ufd.take()
         else:
             iso_fd = int(fd_ufd)
+        if not accepting_replies[0]:
+            close_acquired({"path": tp, "fd": iso_fd})
+            return
         rec = {
             "path": tp,
             "fd": iso_fd,
-            "write_mtu": int(write_mtu),
             "channel_alloc": channel_alloc,
         }
-        acquired.append(rec)
+        acquired.append(rec)  # Own taken descriptor before further conversions.
+        rec["write_mtu"] = int(write_mtu)
+        if actual_properties is not None:
+            rec.update(actual_properties)
         print(
             "[main] Acquired: path={}, fd={}, write_mtu={}, ch_alloc={:#04x}"
             " ({}/{})".format(
@@ -647,24 +833,30 @@ def acquire_transports(
         if len(acquired) + len(acquire_errors) >= n_pending:
             acquire_done[0] = True
 
-    for pt in endpoint._pending_transports:
-        tp = pt["path"]
-        transport_obj = bus.get_object("org.bluez", tp)
-        transport_iface = dbus_mod.Interface(transport_obj, "org.bluez.MediaTransport1")
-        print("[main]   async Acquire({}) ...".format(tp), flush=True)
-        transport_iface.Acquire(
-            reply_handler=lambda fd, rm, wm, tp=tp, ca=pt["channel_alloc"]: (
-                _on_acquire_ok(fd, rm, wm, tp, ca)
-            ),
-            error_handler=lambda e, tp=tp: _on_acquire_err(e, tp),
-            timeout=30000,
-        )
+    try:
+        for pt in list(endpoint._pending_transports):
+            tp = pt["path"]
+            transport_obj = bus.get_object("org.bluez", tp)
+            transport_iface = dbus_mod.Interface(
+                transport_obj, "org.bluez.MediaTransport1"
+            )
+            print("[main]   async Acquire({}) ...".format(tp), flush=True)
+            transport_iface.Acquire(
+                reply_handler=lambda fd, rm, wm, tp=tp, ca=pt["channel_alloc"], ap=pt.get("actual_properties"): (
+                    _on_acquire_ok(fd, rm, wm, tp, ca, ap)
+                ),
+                error_handler=lambda e, tp=tp: _on_acquire_err(e, tp),
+                timeout=30000,
+            )
 
-    # Service GLib while Acquire replies arrive.
-    acquire_deadline = time.monotonic() + acquire_timeout_s  # 30 s + margin
-    while not acquire_done[0] and time.monotonic() < acquire_deadline:
-        GLib.MainContext.default().iteration(False)
-        time.sleep(0.05)
+        # Service GLib while Acquire replies arrive.
+        acquire_deadline = time.monotonic() + acquire_timeout_s
+        while not acquire_done[0] and time.monotonic() < acquire_deadline:
+            GLib.MainContext.default().iteration(False)
+            time.sleep(0.05)
+    except BaseException:
+        abandon_acquire()
+        raise
 
     if not acquire_done[0]:
         print(
@@ -674,11 +866,7 @@ def acquire_transports(
             file=sys.stderr,
         )
         # Close any already-acquired fds before exit.
-        for rec in acquired:
-            try:
-                os.close(rec["fd"])
-            except OSError:
-                pass
+        abandon_acquire()
         for e in acquire_errors:
             print("[error]   {}: {}".format(e[0], e[1]), file=sys.stderr)
         raise CentralError("Acquire timed out") from None
@@ -693,22 +881,7 @@ def acquire_transports(
         )
         for tp, e in acquire_errors:
             print("[error]   {}: {}".format(tp, e), file=sys.stderr)
-        for rec in acquired:
-            try:
-                os.close(rec["fd"])
-            except OSError:
-                pass
-            try:
-                transport_obj = bus.get_object("org.bluez", rec["path"])
-                transport_iface = dbus_mod.Interface(
-                    transport_obj, "org.bluez.MediaTransport1"
-                )
-                transport_iface.Release()
-            except Exception as rel_e:  # noqa: BLE001
-                print(
-                    "[error] Release({}) failed: {}".format(rec["path"], rel_e),
-                    file=sys.stderr,
-                )
+        abandon_acquire()
         raise CentralError("all-or-nothing acquire failed") from None
 
     if not acquired:
@@ -717,6 +890,7 @@ def acquire_transports(
 
     # Populate endpoint.transports from acquired results.
     endpoint.transports = acquired
+    accepting_replies[0] = False
 
     n_transports = len(endpoint.transports)
     print("[main] Total transports: {}".format(n_transports))
@@ -733,13 +907,13 @@ def acquire_transports(
     # 2 transports = Mode A (two mono ASEs, 120 bytes each)
     if n_transports == 1 and endpoint.transports[0]["channel_alloc"] == 0x03:
         stream_mode = "stereo_b"
-        sdu_size = FRAME_BYTES * 2
+        sdu_size = getattr(endpoint, "frame_bytes", FRAME_BYTES) * 2
     elif n_transports == 2:
         stream_mode = "stereo_a"
-        sdu_size = FRAME_BYTES  # per transport
+        sdu_size = getattr(endpoint, "frame_bytes", FRAME_BYTES)  # per transport
     else:
         stream_mode = "mono"
-        sdu_size = FRAME_BYTES
+        sdu_size = getattr(endpoint, "frame_bytes", FRAME_BYTES)
     print("[main] Stream mode: {}, SDU size: {} bytes".format(stream_mode, sdu_size))
 
     return (endpoint.transports, stream_mode, sdu_size)

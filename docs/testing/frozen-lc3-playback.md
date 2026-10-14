@@ -1,0 +1,160 @@
+# Frozen LC3 source playback (PB-047)
+
+This is the finite-source and receive-accounting contract. Real socket regression
+and encoded endpoint-profile tests are not physical RF acceptance. Initial fresh
+physical content witnesses and a maintained run owner exist. Perturbation controls,
+frozen runtime gates and complete item acceptance remain unfinished (PB-047).
+
+## Offline selection
+
+No Windows, native encoder, D-Bus or hardware is needed to verify a selection:
+
+```sh
+python3 scripts/bap_central.py --mono \
+  --corpus-source syn.impulse_480samples_at \
+  --corpus-profile 7p5ms --corpus-verify-only
+python3 scripts/bap_central.py --stereo \
+  --corpus-route distinct_lr --corpus-profile 10ms --corpus-verify-only
+```
+
+The source and reference inventories are verified before device actions.
+Mono requires one indexed `--corpus-source`; Mode A/B require an indexed
+`--corpus-route`. No mode flag selects Mode A, `--mono` selects mono, and
+`--stereo` selects Mode B. Profiles are 10 ms/120 octets and 7.5 ms/90 octets
+per channel. Source data remains read-only.
+
+## Submission contract
+
+Actual playback additionally requires a new absolute external
+`--corpus-evidence` directory and the existing session-bound lab HCI attachment
+and process-containment workflow. Never select a host adapter, tty or probe by
+cached index. A board holding a CPUAPP diagnostic image must be deliberately
+reprovisioned under fresh identity before acting as HCI central.
+
+- Validate actual codec/configuration/QoS, channel allocation and acquired MTU.
+  Re-read current public transport properties before first write.
+- Configure the endpoint for the selected profile, including its real interval
+  and per-mode SDU size. Existing sine defaults remain unchanged.
+- Send each complete SDU atomically; short write or per-stream failure rejects
+  the event. Mode A records partial submission truthfully and stops both streams.
+- EOF occurs at the indexed frame count. `--duration` does not truncate, extend
+  or loop the corpus. No release-tail frames or encoder fallback are generated.
+- Own duplicate socket descriptors, leave caller blocking flags unchanged, and
+  stop/join before release or endpoint clear. Cancellation is not completion.
+- The one-second per-write and whole-run bounds are resource-ownership budgets,
+  not product deadline, RF delivery or presentation bounds.
+
+`intent.json` records the complete intended sequence, source/profile hashes,
+transport properties and nonce. `submission.jsonl` records actual per-stream
+write outcomes and Linux monotonic timestamps. `result.json` records completed
+events, per-stream submissions and failures. Missing terminal evidence or failed
+publication cannot be accepted as complete submission.
+
+**Source submission is not peer delivery.** Physical acceptance must independently
+observe received bytes, sequence and fresh session identity, account for missing
+first/last events and preserve frozen RF gates. It must not infer a healthy
+decoder, I2S/analog output or presentation latency from this ledger.
+
+## Regression
+
+```sh
+python3 -m unittest discover -s scripts -p test_bap_central_corpus.py -v
+python3 -m unittest discover -s tests/unit/bap_central_endpoint -p 'test_*.py'
+python3 -m unittest discover -s tests/unit/bap_central_session -p 'test_*.py'
+python3 -m unittest discover -s scripts -p test_lc3_delivery.py -v
+python3 -m unittest discover -s scripts -p test_lc3_rtt.py -v
+```
+
+Real local datagrams verify both profiles and all modes, frame order, finite EOF,
+caller socket survival, partial Mode A failure, cancellation, backpressure and
+existing evidence preservation. Resource-failure controls verify failed thread
+start and cleanup continuation. Encoded endpoint tests verify profile/QoS
+responses and admission; they do not replace a live BlueZ or physical peer run.
+
+## Receive observation and content accounting
+
+Acceptance-only receiver builds enable `CONFIG_HIL_LC3_SDU_TRACE`. Ordinary builds
+leave it disabled. The physical observer copies admitted raw SDUs without adding
+headers to LC3 data. A bounded nonce-owned episode emits whole nonblocking RTT
+records with CRC-protected metadata and payload; dropped, oversize and expired
+episodes cannot become accepted exports. UART supplies episode begin/end totals.
+The current trace build has little RAM headroom; this is not authority to reduce
+production buffers, stacks or supported geometry.
+
+`--corpus-barrier` keeps the finite source waiting after transport acquisition.
+The run owner must finish HCI attachment identity checks before taking the
+receiver probe for RTT, arm the receiver with the fresh source nonce, then publish
+the matching barrier acknowledgement. RTT and identity scanning cannot own one
+CMSIS-DAP probe concurrently. Release RTT before post-run identity checks.
+
+`scripts/lc3_rtt.py` owns a bounded OpenOCD process and loopback-only RTT socket.
+GDB/telnet and network Tcl command servers remain disabled. A parent-owned stdin
+Tcl pipe accepts only the owner's fixed shutdown packet, letting OpenOCD leave its
+event loop without interrupting USB transactions with a signal. Capture does not
+halt or reset the target. Output and logs are exclusive, existing evidence is not overwritten,
+startup failure closes owned resources, and deadline/EOF/overflow are failures.
+Overflow retains the bounded received prefix rather than silently dropping all
+bytes in the final chunk. Each owner is single-use.
+
+`scripts/lc3_delivery.py` validates the complete intended and submitted sequence
+against actual received payloads. Linux HCI TX packet sequence and receiver ISOAL
+SDU sequence are not equal numbering domains. Unique complete payload occurrences
+identify logical source indices; the observed receiver sequence/index relation is
+then checked. Missing first, interior and last events keep the original intended
+denominator. Repeated identical payloads are explicitly ambiguous, not uniquely
+identified by hashing or guessed sequence offsets. `noise_vs_envelope` selects
+existing sealed noise/envelope cases for this transport witness without changing
+the corpus inventory.
+
+Short fresh content witnesses covered mono, Mode A and Mode B at both profiles.
+One 10 ms Mode A run retained two right-stream omissions; no lossless claim or
+frozen transport waiver follows. Detailed progress and external evidence paths
+remain in PB-047. These observations prove neither decoded PCM nor physical I2S,
+analog output, presentation timing, full codec conformance or release readiness.
+
+## Maintained physical content owner
+
+`scripts/lc3_radio_run.py` accepts an immutable session manifest, its exact fixture
+and binding, an already-provisioned trace receiver sysbuild, and the HCI source
+build. It revalidates both boards, opens receiver UART before reset, byte-verifies
+CPUAPP/FLPR/HCI images, resets their declared roles, resolves `_SEGGER_RTT` from
+the exact receiver ELF, and performs the arm/capture/submission handshake. It
+retains six fresh dual-probe/USB checkpoints and closes RTT before post-run checks.
+It does not flash, erase or choose board roles.
+
+The command below resets both declared boards and starts RF transmission. Run only
+with reviewed bindings, supported lab boards and the declared safe audio path:
+
+```sh
+python3 scripts/lc3_radio_run.py --execute \
+  --session-manifest /absolute/external/session/devices.json \
+  --binding tests/hil/fixture-xiao-source.local.example.json \
+  --receiver-build /absolute/external/trace-receiver-build \
+  --source-build build/dongle \
+  --output-root /existing/external/output --run-id UNIQUE_RUN_ID \
+  --profile 10ms --mode stereo_a
+```
+
+System-manager containment runs the session-bound HCI helper as the ordinary user
+with bounded lifetime and control-group cleanup. Cancellation preserves incomplete
+evidence, closes the console/probe and stops the owned service. Prior output roots
+are not reused. A recursive `evidence-seal.json` hashes stopped raw data, child
+attachment evidence and source ledgers, rejects symlinks/non-regular files, and is
+reloaded and verified. The existing flat child HIL manifests remain intact.
+
+`capture_complete`, `content_mapping_passed`, and `complete_delivery` are distinct
+results. Zero process exit means capture/accounting completed, not that every
+intended event arrived. `accepted` remains false because this lane does not evaluate
+frozen runtime gates or instrumentation perturbation. Missing events stay in the
+ledger. No driver/controller decoder/analog acceptance is inferred.
+
+Optional `--logic-driver fx2lafw:conn=BUS.ADDRESS` adds a bounded passive window on
+the freshly resolved known analyzer. The owner requires one matching `0925:3881`
+USB device, records stable USB path before/after, captures D0-D3 at nominal 12 MS/s,
+and retains the original archive plus decoded word positions. `--logic-samples`
+allows 1,200,000 to 6,000,000 samples (100 to 500 ms), an ownership/resource bound,
+not a whole-stream acceptance window. No pins are driven or wiring changed.
+
+See [independent I2S extraction](independent-i2s-words.md). Geometry/content
+extraction is not expected-output equality or a fresh wire nonce. These separate
+results remain false/unproved in the run report even when RF content mapping passes.

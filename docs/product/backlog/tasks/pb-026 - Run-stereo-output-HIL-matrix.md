@@ -4,6 +4,7 @@ title: Run stereo output HIL matrix
 status: Backlog
 assignee: []
 created_date: '2026-09-13 01:24'
+updated_date: '2026-10-11 21:18'
 labels:
   - 'size:L'
   - 'area:hil'
@@ -54,17 +55,8 @@ None beyond qualified fixture outputs.
 - [ ] #4 Verdict is exactly STEREO_OUTPUT_ACCEPTED.
 <!-- AC:END -->
 
-## Implementation Plan
-
-<!-- SECTION:PLAN:BEGIN -->
-<!-- SECTION:PLAN:END -->
-
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
+2026-10-11 planning only: maintained independent-audio-validation-plan.md distinguishes unchanged two-pass SA1 acceptance from new corpus analog rows. Existing capture analyzer expects prescribed HIL preamble/signal contract; arbitrary corpus input cannot be scored by that oracle. Corpus rows need calibrated channel/gain/alignment/sample-clock treatment and defect controls, not byte-identical ADC PCM. Qualified PB-025 fixture remains sequencing prerequisite. No threshold/status/criteria change or matrix execution claimed.
 <!-- SECTION:NOTES:END -->
-
-## Final Summary
-
-<!-- SECTION:FINAL_SUMMARY:BEGIN -->
-<!-- SECTION:FINAL_SUMMARY:END -->

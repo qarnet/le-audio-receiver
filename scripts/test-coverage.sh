@@ -259,15 +259,16 @@ for suite in "${all_suites[@]}"; do
     [ "$gcda_count" -gt 0 ] \
         || die "no .gcda after run for $suite — host libgcov did not write data"
 
-    # Per-suite trace flags. Only the ltv_bounds suite traces its guard
-    # wrapper with gcovr's internal-function filter relaxed: the guard's
-    # sole function is __wrap_bt_audio_data_parse, which the default
+    # Per-suite trace flags. The ltv_bounds and audio_sdu_trace suites trace
+    # real guard/diagnostic wrappers with the internal-function filter relaxed.
+    # Their __wrap_* functions contain owned production/diagnostic behavior;
+    # the default
     # "__" prefix filter drops (gcovr 8.4 exclusions._function_can_be_excluded).
     # Old per-suite traces keep the default filter, so the historical
     # frozen population is unchanged; the final merge below re-adds the
     # flag only for reading the already-relaxed trace files.
     suite_trace_args=()
-    if [ "$suite" = "ltv_bounds" ]; then
+    if [ "$suite" = "ltv_bounds" ] || [ "$suite" = "audio_sdu_trace" ]; then
         suite_trace_args+=(--include-internal-functions)
     fi
     gcovr_json "$TRACE_DIR/trace_$suite.json" \

@@ -862,7 +862,51 @@
    "stateful": true
   },
   {
-   "source": "src/audio_shell.c",
+    "source": "src/audio_sdu_trace.c",
+    "classification": "direct",
+    "suites": [{"name": "audio_sdu_trace", "evidence": "direct"}],
+    "public_outcomes": [
+     {"api": "audio_sdu_trace_arm", "outcome": "0", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_arm", "outcome": "-EINVAL", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_arm", "outcome": "-EBUSY", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_arm", "outcome": "-EALREADY", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_seal", "outcome": "0", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_seal", "outcome": "-ESTALE", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_seal", "outcome": "-EINVAL", "witness": "test_invalid_query_and_clear_recovery"},
+     {"api": "audio_sdu_trace_clear", "outcome": "0", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_clear", "outcome": "-EINVAL", "witness": "test_invalid_query_and_clear_recovery"},
+     {"api": "audio_sdu_trace_clear", "outcome": "-ESTALE", "witness": "test_invalid_query_and_clear_recovery"},
+     {"api": "audio_sdu_trace_clear", "outcome": "-EBUSY", "witness": "test_invalid_query_and_clear_recovery"},
+     {"api": "audio_sdu_trace_status", "outcome": "success", "witness": "test_timeout_and_unsupported_shapes_are_explicit"},
+     {"api": "audio_sdu_trace_record", "outcome": "void", "witness": "test_empty_lost_and_stale_generation"},
+     {"api": "audio_sdu_trace_get", "outcome": "0", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_get", "outcome": "-EBUSY", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_get", "outcome": "-ESTALE", "witness": "test_exact_payload_flags_and_exclusive_episode"},
+     {"api": "audio_sdu_trace_get", "outcome": "-EINVAL", "witness": "test_invalid_query_and_clear_recovery"},
+     {"api": "audio_sdu_trace_get", "outcome": "-ENOENT", "witness": "test_invalid_query_and_clear_recovery"},
+     {"api": "audio_sdu_trace_get", "outcome": "-ENOSPC", "witness": "test_invalid_query_and_clear_recovery"}
+    ],
+    "state_transitions": [{"transition": "armed->sealed->cleared", "witness": "test_exact_payload_flags_and_exclusive_episode"}, {"transition": "armed->expired", "witness": "test_timeout_and_unsupported_shapes_are_explicit"}],
+    "function_exclusions": [],
+    "hardware_acceptance": ["scripts/lc3_radio_run.py"],
+    "stateful": true
+   },
+   {
+    "source": "src/audio_sdu_trace_adapter.c",
+    "classification": "delegated-glue",
+    "reason": "Diagnostic-only passthrough of the real receive boundary. Admission, decode and lifecycle belong to audio_stream_session; trace episode/storage outcomes belong to audio_sdu_trace. Native adapter tests isolate accepted/rejected admission with a controlled downstream result and verify exact payload capture. Physical finite RF rows exercise real admission; native glue coverage is not RF runtime qualification.",
+    "suites": [{"name": "audio_sdu_trace", "evidence": "integration"}], "public_outcomes": [], "state_transitions": [], "function_exclusions": [],
+    "hardware_acceptance": ["scripts/lc3_radio_run.py"], "stateful": false
+   },
+   {
+    "source": "src/audio_sdu_trace_shell.c",
+    "classification": "delegated-glue",
+    "reason": "Acceptance-only shell transport delegates nonce, episode and record ownership to audio_sdu_trace. Native shell_execute_cmd tests exercise registered commands and exact payload/CRC output with invalid-input retry. Physical finite RF rows exercise arm/seal/dump/clear and strict external nonce/CRC parsers. Shell coverage is not perturbation acceptance.",
+    "suites": [{"name": "audio_sdu_trace", "evidence": "integration"}], "public_outcomes": [], "state_transitions": [], "function_exclusions": [],
+    "hardware_acceptance": ["scripts/lc3_radio_run.py"], "stateful": false
+   },
+   {
+    "source": "src/audio_shell.c",
    "classification": "direct",
    "suites": [
     {

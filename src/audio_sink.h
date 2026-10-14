@@ -13,8 +13,8 @@
  * @brief Initialize the audio sink backend.
  *
  * Configures the hardware output path (I2S, etc.) for 48 kHz, 16-bit,
- * stereo operation and starts continuous DMA-driven output. Initial
- * buffers are primed with silence.
+ * stereo operation without starting DMA. The first admitted push primes
+ * distinct silence buffers, queues its data block, and starts DMA.
  *
  * Idempotent: when the sink is already configured (possibly streaming),
  * an accidental repeated call returns 0 immediately without changing any
