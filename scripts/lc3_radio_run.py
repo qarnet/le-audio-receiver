@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fresh session-bound finite RF content capture, not runtime/analog acceptance.
+"""Fresh session-bound finite RF content capture and receiver transport checks.
 
 --execute resets both already-provisioned nRF boards after byte verification.
 No flash, erase, role inference, arbitrary adapter selection, or acceptance waiver.
@@ -21,6 +21,11 @@ import uuid
 
 from bap_central_corpus import FrozenSource
 from lc3_evidence import seal, verify
+from hil.receiver import (
+    parse_stream_summary,
+    scan_raw_warnings,
+    validate_stream_transport,
+)
 from hil.lifecycle import (
     CleanupFailure,
     CleanupStack,
@@ -29,13 +34,52 @@ from hil.lifecycle import (
     validate_output_root,
 )
 from hil.model import load_logical_fixture, load_physical_binding
-from hil.serial_io import SerialConsole
+from hil.serial_io import SerialConsole, strip_vt100
 from hil.session import load_session, revalidate_session
 from lc3_decode_run import Cancelled
 from lc3_delivery import account, parse_receiver
 from lc3_reference import require, sha256
 from lc3_rtt import RTTReader, rtt_rows
 from i2s_words import decode as decode_i2s, load_archive
+
+
+def evaluate_receiver(raw, delivery):
+    """Check teardown evidence from the armed run against the mapped SDUs."""
+    violations = scan_raw_warnings(raw)
+    text = strip_vt100(raw.decode("utf-8"))
+    arm = re.search(
+        r"LC3_RX_ARM nonce=([0-9a-f]{32}) records=\d+ bytes=\d+\r?$", text, re.M
+    )
+    summaries = parse_stream_summary(text)
+    if text.count("LC3_RX_ARM") != 1 or not arm or arm.group(1) != delivery["nonce"]:
+        violations.append("missing, stale or duplicate receiver arm")
+    elif parse_stream_summary(text[: arm.start()]):
+        violations.append("stream summary before receiver arm")
+    if len(re.findall(r"Stream\[[^\r\n]*?\] summary:", text)) != len(summaries):
+        violations.append("malformed receiver summary")
+    streams = {s["slot"]: s for s in delivery["streams"]}
+    if sorted(s["slot"] for s in summaries) != sorted(streams):
+        violations.append("expected exactly one summary for each receiver slot")
+    else:
+        # Teardown resets shared audio counters after the first summary. A
+        # second Mode A slot can legitimately have zero decoded frames.
+        if not any(s["decoded"] for s in summaries):
+            violations.append("no decoded frames in receiver summaries")
+        for summary in summaries:
+            slot = summary["slot"]
+            stream = streams[slot]
+            failures = validate_stream_transport(summary, stream["intended"])
+            if summary["plc"] > summary["decoded"]:
+                failures.append("PLC exceeds total decoded frames")
+            if summary["sdus"] != summary["rx_valid"]:
+                failures.append("SDUs and rx_valid disagree")
+            if summary["rx_valid"] != len(stream["received_indices"]):
+                failures.append("rx_valid differs from mapped payload count")
+            for field in ("decode_err", "i2s_underrun", "stream_reset"):
+                if summary[field]:
+                    failures.append(f"{field}={summary[field]}")
+            violations.extend(f"slot {slot}: {failure}" for failure in failures)
+    return {"passed": not violations, "summaries": summaries, "violations": violations}
 
 
 def execute(args):
@@ -88,7 +132,7 @@ def execute(args):
         "status": "incomplete",
         "capture_complete": False,
         "accepted": False,
-        "scope": "exact RF content only; runtime gates not evaluated",
+        "scope": "exact RF content and receiver summaries, tracing overhead unmeasured",
         "session_sha256": session.sha256,
         "images": image_hashes,
         "profile": args.profile,
@@ -503,6 +547,10 @@ def execute(args):
             status="capture-complete",
             capture_complete=True,
             complete_delivery=delivery["complete_delivery"],
+        )
+        report["receiver_transport"] = evaluate_receiver(raw, delivery)
+        require(
+            report["receiver_transport"]["passed"], "receiver transport check failed"
         )
         outcome = "passed"
     except BaseException as error:

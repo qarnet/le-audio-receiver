@@ -36,6 +36,48 @@ class SynthesisOracle(unittest.TestCase):
         self.assertFalse(np.any(next_output[300:]))
         self.assertFalse(np.any(next_state))
 
+    def test_7p5ms_window_and_overlap_across_two_frames(self):
+        window = np.arange(636, dtype=np.float64) / 636
+        spectrum = np.zeros(360)
+        spectrum[1] = 1
+        output, history = synthesize(spectrum, np.zeros(276), window)
+        expected = [
+            coefficient
+            * math.sqrt(2 / 360)
+            * math.cos(math.pi / 360 * (84 + i + 0.5 + 180) * 1.5)
+            for i, coefficient in enumerate(reversed(window))
+        ]
+        np.testing.assert_allclose(output, expected[:360], rtol=0, atol=1e-14)
+        tail, cleared = synthesize(np.zeros(360), history, window)
+        np.testing.assert_allclose(tail[:276], expected[360:], rtol=0, atol=1e-14)
+        self.assertFalse(np.any(tail[276:]))
+        self.assertFalse(np.any(cleared))
+
+    def test_7p5ms_trace_rejects_mixed_profile_and_truncation(self):
+        header = struct.pack("<4sIII", b"MDI2", 360, 276, 636) + bytes(636 * 4)
+        limits = [i * 300 // 64 for i in range(65)]
+        sns = (
+            struct.pack("<4sI8i", b"SFR1", 0, 0, 0, 3, 0, 0, 0, 0, 0)
+            + struct.pack("<16f", *([-0.25] * 16))
+            + struct.pack("<f65i", 1.0, *limits)
+            + np.arange(300, dtype="<f4").tobytes() * 2
+        )
+        mdct = struct.pack("<4sI", b"MFR1", 0) + bytes(2 * 636 * 4)
+        data = header + sns + mdct
+        with self.assertRaises(CorpusError):
+            parse(data, 1, 480)
+        for malformed in (
+            header[:-1],
+            header + sns[:-1],
+            data[:-1],
+            data + b"x",
+            struct.pack("<4sIII", b"MDI2", 360, 300, 636) + data[16:],
+        ):
+            with self.assertRaises(CorpusError):
+                parse(malformed, 1, 360)
+        _, rows = parse(data, 1, 360)
+        np.testing.assert_array_equal(independent_sns(rows[0][-1]), np.arange(300))
+
     def test_store_rounding_and_saturation(self):
         self.assertEqual(
             s16(np.array([-32769, -1.5, -0.5, 0, 0.5, 1.5, 32768])).tolist(),

@@ -35,9 +35,9 @@ static void transfer(int fd, const void *data, size_t bytes)
 
 static int descriptor(enum lc3_dt dt, enum lc3_srate sr)
 {
-	if (dt != LC3_DT_10M || sr != LC3_SRATE_48K || lc3_nd(dt, sr) != 300 ||
-	    lc3_ne(dt, sr) != 400 || lc3_num_bands[dt][sr] != 64) {
-		printk("LC3_ERROR synthesis diagnostic requires 10ms/48kHz\n");
+	if ((dt != LC3_DT_10M && dt != LC3_DT_7M5) || sr != LC3_SRATE_48K ||
+	    lc3_num_bands[dt][sr] != 64) {
+		printk("LC3_ERROR synthesis diagnostic requires 10ms or 7.5ms at 48kHz\n");
 		nsi_exit(1);
 	}
 	if (stage_fd < 0) {
@@ -49,9 +49,11 @@ static int descriptor(enum lc3_dt dt, enum lc3_srate sr)
 			nsi_exit(1);
 		}
 		stage_fd = (int)value;
-		uint32_t header[] = {0x3249444dU, 480, 300, 780}; /* MDI2 */
+		uint32_t n = lc3_ns(dt, sr);
+		uint32_t delayed = lc3_nd(dt, sr);
+		uint32_t header[] = {0x3249444dU, n, delayed, n + delayed}; /* MDI2 */
 		transfer(stage_fd, header, sizeof(header));
-		transfer(stage_fd, lc3_mdct_win[dt][sr], 780U * sizeof(float));
+		transfer(stage_fd, lc3_mdct_win[dt][sr], (n + delayed) * sizeof(float));
 	}
 	return stage_fd;
 }
@@ -76,25 +78,25 @@ void __wrap_lc3_sns_synthesize(enum lc3_dt dt, enum lc3_srate sr, const lc3_sns_
 	transfer(fd, lc3_sns_hfcb[data->hfcb], 8U * sizeof(float));
 	transfer(fd, &lc3_sns_vq_gains[data->shape].v[data->gain], sizeof(float));
 	transfer(fd, lc3_band_lim[dt][sr], 65U * sizeof(int));
-	transfer(fd, x, 400U * sizeof(float));
+	transfer(fd, x, lc3_ne(dt, sr) * sizeof(float));
 	__real_lc3_sns_synthesize(dt, sr, data, x, y);
-	transfer(fd, y, 400U * sizeof(float));
+	transfer(fd, y, lc3_ne(dt, sr) * sizeof(float));
 }
 
 void __wrap_lc3_mdct_inverse(enum lc3_dt dt, enum lc3_srate sr, enum lc3_srate sr_src,
 			     const float *x, float *d, float *y)
 {
 	static uint32_t ordinal;
-	if (dt != LC3_DT_10M || sr != LC3_SRATE_48K || sr_src != sr || lc3_nd(dt, sr) != 300) {
-		printk("LC3_ERROR synthesis diagnostic requires 10ms/48kHz\n");
+	if (sr_src != sr) {
+		printk("LC3_ERROR synthesis diagnostic requires equal sample rates\n");
 		nsi_exit(1);
 	}
 	int fd = descriptor(dt, sr);
 	uint32_t row[] = {0x3152464dU, ordinal++}; /* MFR1 */
 	transfer(fd, row, sizeof(row));
-	transfer(fd, x, 480U * sizeof(float));
-	transfer(fd, d, 300U * sizeof(float));
+	transfer(fd, x, lc3_ns(dt, sr) * sizeof(float));
+	transfer(fd, d, lc3_nd(dt, sr) * sizeof(float));
 	__real_lc3_mdct_inverse(dt, sr, sr_src, x, d, y);
-	transfer(fd, y, 480U * sizeof(float));
-	transfer(fd, d, 300U * sizeof(float));
+	transfer(fd, y, lc3_ns(dt, sr) * sizeof(float));
+	transfer(fd, d, lc3_nd(dt, sr) * sizeof(float));
 }

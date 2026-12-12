@@ -10,10 +10,10 @@ import re
 import struct
 import zlib
 
-from lc3_reference import require, sha256
+from lc3_reference import CorpusError, integer, require, sha256
 
 BEGIN = re.compile(
-    rb"LC3_RX_BEGIN version=1 nonce=([0-9a-f]{32}) count=(\d+) bytes=(\d+) dropped=(\d+) oversize=(\d+) expired=([01])"
+    rb"LC3_RX_BEGIN version=1 nonce=([0-9a-f]{32}) count=(\d+) bytes=(\d+) dropped=(\d+) oversize=(\d+) expired=([01])$"
 )
 ROW = re.compile(
     rb"LC3_RX i=(\d+) slot=([01]) seq=(\d+) flags=([0-3]) ts=(\d+) length=(\d+) crc=([0-9a-f]{8}) data=([0-9a-f]*)"
@@ -25,11 +25,13 @@ def parse_receiver(raw, nonce):
     require(len(raw) <= 2_000_000, "receiver export exceeds budget")
     lines = raw.replace(b"\r\n", b"\n").splitlines()
     # Shell prompts can prefix the first line; framing is anchored to the marker.
-    starts = [
-        (i, BEGIN.search(line)) for i, line in enumerate(lines) if BEGIN.search(line)
-    ]
-    require(len(starts) == 1, "missing/duplicate receiver episode")
-    first, begin = starts[0]
+    require(
+        raw.count(b"LC3_RX_BEGIN") == raw.count(b"LC3_RX_END") == 1,
+        "missing/duplicate receiver episode",
+    )
+    first = next(i for i, line in enumerate(lines) if b"LC3_RX_BEGIN" in line)
+    begin = BEGIN.search(lines[first])
+    require(begin is not None, "malformed receiver header")
     require(begin.group(1).decode() == nonce, "stale/wrong receiver nonce")
     count, size, dropped, oversize, expired = map(int, begin.groups()[1:])
     require(
@@ -73,11 +75,8 @@ def parse_receiver(raw, nonce):
         "receiver byte accounting mismatch",
     )
     require(
-        not any(
-            b"LC3_RX_BEGIN" in line or b"LC3_RX i=" in line
-            for line in lines[terminal + 1 :]
-        ),
-        "extra/replayed receiver episode",
+        raw.count(b"LC3_RX i=") == count,
+        "extra/replayed receiver record",
     )
     return records
 
@@ -85,11 +84,27 @@ def parse_receiver(raw, nonce):
 def account(
     source, intent, submission_lines, terminal, received, nonce, receiver_slots=None
 ):
-    require(intent["nonce"] == terminal["nonce"] == nonce, "wrong source nonce")
     require(
-        intent["profile"] == source.profile
-        and intent["mode"] == source.mode
-        and intent["reference_index_sha256"] == source.reference_index_sha256,
+        isinstance(intent, dict)
+        and isinstance(terminal, dict)
+        and isinstance(nonce, str)
+        and re.fullmatch(r"[0-9a-f]{32}", nonce) is not None
+        and intent.get("nonce") == terminal.get("nonce") == nonce,
+        "wrong source nonce",
+    )
+    for record in (intent, terminal):
+        integer(record.get("schema_version"), "source schema", maximum=1)
+        require(
+            integer(record.get("intended_events"), "intended events") == source.count,
+            "wrong intended event count",
+        )
+    require(
+        intent.get("profile") == source.profile
+        and intent.get("mode") == source.mode
+        and integer(intent.get("frame_us"), "frame duration") == source.frame_us
+        and intent.get("source_ids") == list(source.source_ids)
+        and intent.get("payload_sha256") == [sha256(p) for p in source.payloads]
+        and intent.get("reference_index_sha256") == source.reference_index_sha256,
         "wrong source/corpus/profile identity",
     )
     streams = 2 if source.mode == "stereo_a" else 1
@@ -97,34 +112,41 @@ def account(
     require(
         len(receiver_slots) == streams
         and len(set(receiver_slots)) == streams
-        and all(s in (0, 1) for s in receiver_slots),
+        and all(type(s) is int and s in (0, 1) for s in receiver_slots),
         "invalid receiver stream binding",
     )
     require(
-        intent["intended_events"] == source.count
-        and terminal["submission_complete"]
-        and terminal["complete_events"] == source.count
-        and terminal["submitted_per_stream"] == [source.count] * streams,
+        terminal.get("submission_complete") is True
+        and "error" in terminal
+        and terminal["error"] is None
+        and integer(terminal.get("complete_events"), "complete events") == source.count
+        and terminal.get("submitted_per_stream") == [source.count] * streams
+        and all(type(n) is int for n in terminal["submitted_per_stream"]),
         "incomplete source submission",
     )
     expected = [source.frame(i) for i in range(source.count)]
     intended_hashes = [[sha256(p) for p in row] for row in expected]
     require(
-        intent["event_payload_sha256"] == intended_hashes,
+        intent.get("event_payload_sha256") == intended_hashes,
         "intent payload order mismatch",
     )
-    submitted = [json.loads(line) for line in submission_lines.splitlines()]
+    try:
+        submitted = [json.loads(line) for line in submission_lines.splitlines()]
+    except json.JSONDecodeError as error:
+        raise CorpusError("malformed submission journal") from error
     require(len(submitted) == source.count * streams, "submission event count mismatch")
     for row, (i, stream) in zip(
         submitted, ((i, s) for i in range(source.count) for s in range(streams))
     ):
         require(
-            row["nonce"] == nonce
-            and row["event"] == i
-            and row["stream"] == stream
-            and row["submitted"]
-            and row["payload_sha256"] == intended_hashes[i][stream]
-            and row["bytes"] == len(expected[i][stream]),
+            isinstance(row, dict)
+            and row.get("nonce") == nonce
+            and integer(row.get("event"), "event index", minimum=0) == i
+            and integer(row.get("stream"), "stream index", minimum=0) == stream
+            and row.get("submitted") is True
+            and "error" not in row
+            and row.get("payload_sha256") == intended_hashes[i][stream]
+            and integer(row.get("bytes"), "payload size") == len(expected[i][stream]),
             "submission content/stream mismatch",
         )
     summaries = []

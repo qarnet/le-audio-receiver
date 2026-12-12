@@ -28,7 +28,9 @@ class DecodeCompareCLI(unittest.TestCase):
         mono = pcm_wav((CORPUS / case["pcm_full"]["path"]).read_bytes())["pcm"]
         self.stereo = b"".join(mono[i : i + 2] * 2 for i in range(0, len(mono), 2))
 
-    def run_pcm(self, raw, output="result", source="syn.impulse_480samples_at"):
+    def run_pcm(
+        self, raw, output="result", source="syn.impulse_480samples_at", profile="10ms"
+    ):
         path = self.path / "input.pcm"
         path.write_bytes(raw)
         return subprocess.run(
@@ -42,7 +44,7 @@ class DecodeCompareCLI(unittest.TestCase):
                 "--source",
                 source,
                 "--profile",
-                "10ms",
+                profile,
                 "--output",
                 str(self.path / output),
             ],
@@ -68,6 +70,35 @@ class DecodeCompareCLI(unittest.TestCase):
         row = json.loads((self.path / "result/result.json").read_text())["cases"][0]
         self.assertFalse(row["passed"])
         self.assertGreaterEqual(row["max_abs_error"], 100)
+
+    def test_frame_diagnostics_localize_errors_without_changing_stream_verdict(self):
+        manifest = json.loads((CORPUS / "reference-index.json").read_text())
+        for case in manifest["cases"]:
+            if case["source_id"] != "syn.impulse_480samples_at":
+                continue
+            profile = case["profile"]
+            n = case["samples_per_frame"]
+            mono = pcm_wav((CORPUS / case["pcm_full"]["path"]).read_bytes())["pcm"]
+            raw = bytearray(b"".join(mono[i : i + 2] * 2 for i in range(0, len(mono), 2)))
+            # One frame exceeds the RMS bound in isolation. The stream still passes.
+            for i, delta in ((n - 1, 1), (n, 30), (len(mono) // 2 - 1, -2)):
+                value = struct.unpack_from("<h", mono, i * 2)[0] + delta
+                struct.pack_into("<hh", raw, i * 4, value, value)
+            with self.subTest(profile=profile):
+                result = self.run_pcm(raw, output=profile, profile=profile)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads((self.path / profile / "result.json").read_text())
+                row = report["cases"][0]
+                self.assertTrue(row["passed"])
+                frames = json.loads((self.path / profile / row["frame_errors"]).read_text())
+                self.assertEqual(len(frames), case["frame_count"])
+                self.assertEqual(sum(f["sum_squared_error"] for f in frames), 905)
+                self.assertEqual(row["sum_squared_error"], 905)
+                self.assertEqual(frames[0]["peak_sample"], n - 1)
+                self.assertEqual(frames[1]["peak_sample"], n)
+                self.assertEqual(frames[1]["max_abs_error"], 30)
+                self.assertIsNone(frames[2]["peak_sample"])
+                self.assertEqual(frames[-1]["peak_sample"], len(mono) // 2 - 1)
 
     def test_one_sample_shift_is_not_fitted_away(self):
         raw = b"\x00" * 4 + self.stereo[:-4]

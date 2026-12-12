@@ -27,6 +27,10 @@ from lc3_reference import (
     validate_sources,
 )
 
+# LCD1 control selectors in tests/native/lc3_decode/src/main.c. The direct
+# path isolates the linked codec in the same binary as the production paths.
+NATIVE_MODES = {"decoder": 0, "direct": 2, "session": 3}
+
 
 def samples(raw):
     require(len(raw) % 2 == 0, "partial S16 word")
@@ -68,6 +72,30 @@ def compare(actual, expected):
     }
 
 
+def frame_errors(actual, expected, width):
+    """Localize the residual on the original timeline. Only compare() scores it."""
+    require(
+        len(actual) == len(expected) and len(actual) % width == 0,
+        "partial diagnostic frame",
+    )
+    frames = []
+    for start in range(0, len(actual), width):
+        squared, maximum, peak = 0, 0, None
+        for i in range(start, start + width):
+            delta = abs(actual[i] - expected[i])
+            squared += delta * delta
+            if delta > maximum:
+                maximum, peak = delta, i
+        frames.append(
+            {
+                "sum_squared_error": squared,
+                "max_abs_error": maximum,
+                "peak_sample": peak,
+            }
+        )
+    return frames
+
+
 def execute(args):
     deadline = time.monotonic() + args.budget
     require(
@@ -100,7 +128,9 @@ def execute(args):
     args.output.mkdir()  # Exclusive. Failed runs and raw PCM remain available.
     report = {
         "schema_version": 1,
-        "scope": "native production decoder custom regression",
+        "scope": "linked liblc3 diagnostic"
+        if args.mode == "direct" and not args.check_pcm
+        else "native production decoder custom regression",
         "boundary": "untrimmed S16 before volume/ASRC, zero fitted shift/gain",
         "limits": {
             "rms_squared_s16": "4/3",
@@ -173,7 +203,7 @@ def execute(args):
                     1,
                     case["octets_per_frame"],
                     case["frame_count"],
-                    3 if args.mode == "session" else 0,
+                    NATIVE_MODES[args.mode],
                     evidence=args.output / (name + "--attempt"),
                     timeout=min(args.timeout, deadline - time.monotonic()),
                 )
@@ -183,9 +213,17 @@ def execute(args):
             require(
                 stereo[::2] == stereo[1::2], "mono output channel duplication failed"
             )
-            metrics = compare(stereo[::2], samples(oracle))
+            channel, expected = stereo[::2], samples(oracle)
+            metrics = compare(channel, expected)
+            width = case["samples_per_frame"]
+            diagnostics = args.output / (name + "--frame-errors.json")
+            diagnostics.write_text(
+                json.dumps(frame_errors(channel, expected, width), indent=2) + "\n"
+            )
             row.update(
                 {
+                    "samples_per_frame": width,
+                    "frame_errors": diagnostics.name,
                     "payload_sha256": sha256(payload),
                     "reference_pcm_sha256": sha256(oracle),
                     "actual_pcm_sha256": sha256(actual),
@@ -228,7 +266,7 @@ def main():
         "--source", help="One indexed source, both profiles; default all 72 cases"
     )
     parser.add_argument("--profile", choices=("10ms", "7p5ms"))
-    parser.add_argument("--mode", choices=("decoder", "session"), default="decoder")
+    parser.add_argument("--mode", choices=NATIVE_MODES, default="decoder")
     parser.add_argument(
         "--timeout", type=float, default=30, help="Per-case execution budget, seconds"
     )

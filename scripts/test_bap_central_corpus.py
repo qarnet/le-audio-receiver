@@ -12,6 +12,8 @@ import sys
 
 from bap_central_corpus import CorpusStreamError, FiniteWriter, FrozenSource
 from bap_central import CentralCleanup
+from lc3_delivery import account
+from lc3_reference import CorpusError
 
 ROOT = Path(__file__).resolve().parents[1] / "tests/fixtures/lc3_reference"
 NONCE = "0123456789abcdef0123456789abcdef"
@@ -95,6 +97,42 @@ class FrozenDatagrams(unittest.TestCase):
                     finally:
                         writer.stop()
                         self.assertTrue(writer.join())
+
+    def test_delivery_uses_writer_journal_and_independent_peer_bytes(self):
+        source = FrozenSource.load(ROOT, "7p5ms", "stereo_a", route="noise_vs_envelope")
+        records, peers, _ = self.endpoints("stereo_a")
+        writer = FiniteWriter(source, records[::-1], nonce=NONCE, evidence=self.output)
+        received = []
+        writer.start()
+        try:
+            for i in range(source.count):
+                for slot, peer in enumerate(peers):
+                    received.append(
+                        {
+                            "slot": slot,
+                            "sequence": (65530 + i) & 65535,
+                            "flags": 3,
+                            "timestamp": i * source.frame_us,
+                            "payload": peer.recv(1024),
+                        }
+                    )
+            self.assertTrue(writer.join())
+        finally:
+            writer.stop()
+            self.assertTrue(writer.join())
+        intent = json.loads((self.output / "intent.json").read_text())
+        rows = (self.output / "submission.jsonl").read_text()
+        terminal = json.loads((self.output / "result.json").read_text())
+        result = account(source, intent, rows, terminal, received, NONCE)
+        self.assertTrue(result["complete_delivery"])
+        # A successful writer cannot hide a missing packet on the right stream.
+        del received[13]
+        result = account(source, intent, rows, terminal, received, NONCE)
+        self.assertFalse(result["complete_delivery"])
+        self.assertEqual([s["missing_indices"] for s in result["streams"]], [[], [6]])
+        received[1]["payload"] = received[0]["payload"]
+        with self.assertRaisesRegex(CorpusError, "wrong payload"):
+            account(source, intent, rows, terminal, received, NONCE)
 
     def test_one_mode_a_fd_failure_accounts_partial_event_and_stops_both(self):
         source = self.source("stereo_a")

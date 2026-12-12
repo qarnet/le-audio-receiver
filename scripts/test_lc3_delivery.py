@@ -9,6 +9,7 @@ import zlib
 
 from bap_central_corpus import FrozenSource
 from lc3_delivery import account, parse_receiver
+from lc3_radio_run import evaluate_receiver
 from lc3_reference import CorpusError, sha256
 
 ROOT = Path(__file__).resolve().parents[1] / "tests/fixtures/lc3_reference"
@@ -26,7 +27,11 @@ class DeliveryAccounting(unittest.TestCase):
         )
         streams = 2 if mode == "stereo_a" else 1
         intent = {
+            "schema_version": 1,
             "nonce": NONCE,
+            "source_ids": list(source.source_ids),
+            "payload_sha256": [sha256(p) for p in source.payloads],
+            "frame_us": source.frame_us,
             "profile": source.profile,
             "mode": mode,
             "reference_index_sha256": source.reference_index_sha256,
@@ -36,7 +41,10 @@ class DeliveryAccounting(unittest.TestCase):
             ],
         }
         terminal = {
+            "schema_version": 1,
             "nonce": NONCE,
+            "intended_events": source.count,
+            "error": None,
             "submission_complete": True,
             "complete_events": source.count,
             "submitted_per_stream": [source.count] * streams,
@@ -88,6 +96,82 @@ class DeliveryAccounting(unittest.TestCase):
         self.assertEqual(
             result["streams"][0]["missing_indices"], [0, 17, source.count - 1]
         )
+        valid = source.count - 3
+        uart = (
+            f"LC3_RX_ARM nonce={NONCE} records=512 bytes=32768\r\n"
+            f"Stream[0] summary: SDUs={valid} decoded={source.count} plc=3 "
+            f"decode_err=0 i2s_underrun=0 stream_reset=0 empty_sdu=0 rx_valid={valid} "
+            "rx_error=0 rx_lost=3 rx_unknown=0 rx_no_ts=0\r\n"
+        ).encode()
+        self.assertTrue(evaluate_receiver(uart, result)["passed"])
+        extra = uart.replace(f"={valid} ".encode(), f"={valid + 1} ".encode())
+        self.assertFalse(evaluate_receiver(extra, result)["passed"])
+
+    def test_receiver_transport_checks_are_separate_from_content_mapping(self):
+        source, intent, rows, terminal, received = self.fixture("stereo_a")
+        delivery = account(source, intent, rows, terminal, received, NONCE)
+        arm = f"LC3_RX_ARM nonce={NONCE} records=512 bytes=32768\r\n".encode()
+
+        def summary(slot, decoded, plc):
+            return (
+                f"<inf> bt_bap: Stream[{slot}] summary: SDUs={source.count} "
+                f"decoded={decoded} plc={plc} decode_err=0 i2s_underrun=0 "
+                f"stream_reset=0 empty_sdu=0 rx_valid={source.count} rx_error=0 "
+                "rx_lost=0 rx_unknown=0 rx_no_ts=0\r\n"
+            ).encode()
+
+        # Audio stats reset on the first disable, while RX counters are per slot.
+        first, second = summary(1, 180, 9), summary(0, 0, 0)
+        clean = arm + first + second
+        self.assertTrue(evaluate_receiver(clean, delivery)["passed"])
+        for raw in (
+            arm + first,
+            clean + second,
+            clean + b"Stream[0] summary: SDUs=broken\r\n",
+            first + arm + second,
+            clean.replace(NONCE.encode(), b"0" * 32),
+            clean.replace(b"plc=9", b"plc=10"),
+            clean.replace(b"decoded=0 plc=0", b"decoded=0 plc=1"),
+            clean.replace(b"decoded=180 plc=9", b"decoded=0 plc=0"),
+            clean.replace(b"rx_valid=90", b"rx_valid=89"),
+            clean.replace(b"rx_error=0", b"rx_error=1"),
+            clean.replace(b"i2s_underrun=0", b"i2s_underrun=1"),
+            clean + b"<wrn> bt_bap: unexpected warning\r\n",
+        ):
+            with self.subTest(raw=raw):
+                result = evaluate_receiver(raw, delivery)
+                self.assertFalse(result["passed"])
+                self.assertTrue(result["violations"])
+        self.assertTrue(delivery["complete_delivery"])
+
+    def test_inconsistent_intent_or_contradictory_submission_is_rejected(self):
+        source, intent, rows, terminal, received = self.fixture("stereo_a")
+        for key, value in (
+            ("source_ids", intent["source_ids"][::-1]),
+            ("payload_sha256", intent["payload_sha256"][::-1]),
+            ("frame_us", 7500),
+            ("schema_version", 2),
+        ):
+            with self.subTest(key=key), self.assertRaises(CorpusError):
+                account(source, {**intent, key: value}, rows, terminal, received, NONCE)
+        for key, value in (
+            ("error", "cancelled"),
+            ("intended_events", source.count + 1),
+            ("submission_complete", "false"),
+        ):
+            with self.subTest(key=key), self.assertRaises(CorpusError):
+                account(source, intent, rows, {**terminal, key: value}, received, NONCE)
+        first, rest = rows.split("\n", 1)
+        for key, value in (
+            ("submitted", "false"),
+            ("error", "short write"),
+            ("stream", False),
+        ):
+            bad = json.dumps({**json.loads(first), key: value}) + "\n" + rest
+            with self.subTest(key=key), self.assertRaises(CorpusError):
+                account(source, intent, bad, terminal, received, NONCE)
+        with self.assertRaisesRegex(CorpusError, "malformed submission"):
+            account(source, intent, rows[:-1], terminal, received, NONCE)
 
     def test_corruption_duplicate_reorder_wrong_stream_and_stale_fail(self):
         source, intent, rows, terminal, received = self.fixture("stereo_a")
@@ -118,6 +202,8 @@ class DeliveryAccounting(unittest.TestCase):
     def test_repeated_silence_is_explicitly_ambiguous(self):
         source = FrozenSource.load(ROOT, "10ms", "mono", source="syn.silence_aligned")
         _, intent, _, terminal, _ = self.fixture()
+        intent["source_ids"] = list(source.source_ids)
+        intent["payload_sha256"] = [sha256(p) for p in source.payloads]
         intent["event_payload_sha256"] = [
             [sha256(source.frame(i)[0])] for i in range(source.count)
         ]
@@ -170,13 +256,17 @@ class DeliveryAccounting(unittest.TestCase):
         lines.append(f"LC3_RX_END nonce={NONCE} count={len(records)}")
         raw = ("\n".join(lines) + "\n").encode()
         self.assertEqual(parse_receiver(raw, NONCE), records)
+        self.assertEqual(parse_receiver(b"uart:~$ " + raw, NONCE), records)
         for corrupt in (
             raw[:-20],
             raw.replace(b"dropped=0", b"dropped=1", 1),
             raw.replace(b"slot=0", b"slot=1", 1),
             raw + raw,
+            raw.replace(b"expired=0", b"expired=01", 1),
+            lines[1].encode() + b"\n" + raw,
+            raw + lines[-1].encode() + b"\n",
         ):
-            with self.assertRaises(CorpusError):
+            with self.subTest(size=len(corrupt)), self.assertRaises(CorpusError):
                 parse_receiver(corrupt, NONCE)
 
 

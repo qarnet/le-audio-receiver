@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent direct-sum 10ms IMDCT diagnosis, conditioned on observed spectrum/window.
+"""Diagnose 10 ms and 7.5 ms IMDCT using the captured spectrum and window.
 
 Not an independent whole-codec golden or normative conformance verdict.
 SPDX-License-Identifier: MIT
@@ -18,7 +18,7 @@ import numpy as np
 from lc3_decode_compare import compare
 from lc3_decode_run import run
 from lc3_reference import (
-    json_file,
+    PROFILES,
     member,
     pcm_wav,
     require,
@@ -28,24 +28,35 @@ from lc3_reference import (
 )
 
 
-def parse(data, count):
+# 48 kHz frame samples -> (overlap samples, encoded spectral coefficients).
+# Reject mixed geometries before interpreting the variable-length trace.
+GEOMETRY = {480: (300, 400), 360: (276, 300)}
+
+
+def parse(data, count, samples_per_frame=480):
     require(type(count) is int and 0 < count <= 10000, "invalid synthesis frame count")
-    require(
-        len(data) <= 4_194_304 and len(data) >= 16 + 780 * 4,
-        "invalid synthesis trace extent",
-    )
+    require(16 <= len(data) <= 4_194_304, "invalid synthesis trace extent")
     magic, n, delayed, window_count = struct.unpack_from("<4sIII", data)
     require(
-        magic in (b"MDI1", b"MDI2") and (n, delayed, window_count) == (480, 300, 780),
+        (magic == b"MDI2" or (magic == b"MDI1" and n == 480))
+        and n == samples_per_frame
+        and n in GEOMETRY
+        and delayed == GEOMETRY[n][0]
+        and window_count == n + delayed,
         "unsupported synthesis trace",
     )
-    window = np.frombuffer(data, dtype="<f4", count=780, offset=16).astype(np.float64)
+    encoded = GEOMETRY[n][1]
+    offset = 16 + window_count * 4
+    require(offset <= len(data), "truncated synthesis window")
+    window = np.frombuffer(data, dtype="<f4", count=window_count, offset=16).astype(
+        np.float64
+    )
     require(np.all(np.isfinite(window)), "nonfinite synthesis window")
-    offset, rows = 16 + 780 * 4, []
+    rows = []
     for ordinal in range(count):
         sns = None
         if magic == b"MDI2":
-            require(offset + 3568 <= len(data), "truncated SNS frame")
+            require(offset + 368 + 8 * encoded <= len(data), "truncated SNS frame")
             require(
                 struct.unpack_from("<4sI", data, offset) == (b"SFR1", ordinal),
                 "SNS record order mismatch",
@@ -62,13 +73,13 @@ def parse(data, count):
             limits = np.frombuffer(data, dtype="<i4", count=65, offset=offset).copy()
             offset += 260
             before_sns = np.frombuffer(
-                data, dtype="<f4", count=400, offset=offset
+                data, dtype="<f4", count=encoded, offset=offset
             ).astype(np.float64)
-            offset += 1600
+            offset += encoded * 4
             after_sns = np.frombuffer(
-                data, dtype="<f4", count=400, offset=offset
+                data, dtype="<f4", count=encoded, offset=offset
             ).astype(np.float64)
-            offset += 1600
+            offset += encoded * 4
             require(
                 np.all(np.isfinite(cb))
                 and math.isfinite(gain)
@@ -78,18 +89,20 @@ def parse(data, count):
                 "nonfinite SNS capture",
             )
             require(
-                limits[0] == 0 and limits[-1] == 400 and np.all(np.diff(limits) > 0),
+                limits[0] == 0
+                and limits[-1] == encoded
+                and np.all(np.diff(limits) > 0),
                 "invalid SNS band limits",
             )
             sns = (side, cb, gain, limits, before_sns, after_sns)
-        require(offset + 8 + 1560 * 4 <= len(data), "truncated synthesis frame")
+        require(offset + 8 + 8 * window_count <= len(data), "truncated synthesis frame")
         require(
             struct.unpack_from("<4sI", data, offset) == (b"MFR1", ordinal),
             "synthesis record order mismatch",
         )
         offset += 8
         arrays = []
-        for length in (480, 300, 480, 300):
+        for length in (n, delayed, n, delayed):
             values = np.frombuffer(
                 data, dtype="<f4", count=length, offset=offset
             ).astype(np.float64)
@@ -101,29 +114,32 @@ def parse(data, count):
     return window, rows
 
 
-@lru_cache(maxsize=1)
-def matrix():
-    n = np.arange(960, dtype=np.float64) + 0.5 + 240
-    k = np.arange(480, dtype=np.float64) + 0.5
-    result = math.sqrt(2 / 480) * np.cos(math.pi / 480 * n[:, None] * k[None, :])
+@lru_cache(maxsize=2)
+def matrix(size):
+    n = np.arange(2 * size, dtype=np.float64) + 0.5 + size / 2
+    k = np.arange(size, dtype=np.float64) + 0.5
+    result = math.sqrt(2 / size) * np.cos(math.pi / size * n[:, None] * k[None, :])
     result.flags.writeable = False
     return result
 
 
 def synthesize(spectrum, history, window):
+    size, delayed = len(spectrum), len(history)
     require(
-        len(spectrum) == 480 and len(history) == 300 and len(window) == 780,
+        size in GEOMETRY
+        and delayed == GEOMETRY[size][0]
+        and len(window) == size + delayed,
         "invalid independent synthesis geometry",
     )
-    transform = matrix() @ np.asarray(spectrum, dtype=np.float64)
-    # Spec analysis window ends with 180 zeros; reverse the whole 960-entry
-    # window for synthesis. Google binary32 coefficients are promoted exactly,
-    # not claimed as an independently generated normative binary64 window.
-    full_window = np.concatenate((window, np.zeros(180)))
+    transform = matrix(size) @ np.asarray(spectrum, dtype=np.float64)
+    # Reverse the complete analysis window including the implicit zero tail.
+    # Captured binary32 coefficients are promoted exactly for this calculation.
+    padding = size - delayed
+    full_window = np.concatenate((window, np.zeros(padding)))
     weighted = full_window[::-1] * transform
-    output = weighted[180:660].copy()
-    output[:300] += history
-    return output, weighted[660:960].copy()
+    output = weighted[padding : padding + size].copy()
+    output[:delayed] += history
+    return output, weighted[padding + size :].copy()
 
 
 def s16(values):
@@ -207,7 +223,7 @@ def independent_sns(capture):
     interpolated.extend(
         scale[-1] + fraction * (scale[-1] - scale[-2]) for fraction in (0.125, 0.375)
     )
-    output = np.empty(400)
+    output = np.empty_like(before, dtype=np.float64)
     for band, exponent in enumerate(interpolated):
         output[limits[band] : limits[band + 1]] = before[
             limits[band] : limits[band + 1]
@@ -221,36 +237,41 @@ def execute(args):
     cases = [
         case
         for case in reference["cases"]
-        if case["source_id"] == args.source and case["profile"] == "10ms"
+        if case["source_id"] == args.source and case["profile"] == args.profile
     ]
     require(len(cases) == 1, "unknown/ambiguous diagnostic source")
     case = cases[0]
+    profile = PROFILES[args.profile]
+    size = case["samples_per_frame"]
+    delayed, encoded = GEOMETRY[size]
     args.output.mkdir()
     payload = member(args.corpus, case["frames"]["path"]).read_bytes()
     ordinary, _ = run(
         args.ordinary,
         payload,
-        10000,
+        profile["frame_us"],
         1,
-        120,
+        case["octets_per_frame"],
         case["frame_count"],
         evidence=args.output / "ordinary",
     )
     observed, _ = run(
         args.instrumented,
         payload,
-        10000,
+        profile["frame_us"],
         1,
-        120,
+        case["octets_per_frame"],
         case["frame_count"],
         evidence=args.output / "instrumented",
         stage_budget=4_194_304,
     )
     require(observed == ordinary, "passthrough synthesis observer changed public PCM")
     window, rows = parse(
-        (args.output / "instrumented/synthesis.bin").read_bytes(), case["frame_count"]
+        (args.output / "instrumented/synthesis.bin").read_bytes(),
+        case["frame_count"],
+        size,
     )
-    independent_history = np.zeros(300)
+    independent_history = np.zeros(delayed)
     single, continuous, actual, single_state_errors, sns_errors, sns_outputs = (
         [],
         [],
@@ -259,7 +280,7 @@ def execute(args):
         [],
         [],
     )
-    sns_history = np.zeros(300)
+    sns_history = np.zeros(delayed)
     for spectrum, before, after_pcm, after_history, sns in rows:
         one, next_one = synthesize(spectrum, before, window)
         complete, independent_history = synthesize(
@@ -272,14 +293,17 @@ def execute(args):
         if sns is not None:
             reconstructed = independent_sns(sns)
             require(
-                np.array_equal(sns[-1], spectrum[:400]) and not np.any(spectrum[400:]),
+                np.array_equal(sns[-1], spectrum[:encoded])
+                and not np.any(spectrum[encoded:]),
                 "SNS-to-MDCT capture boundary mismatch",
             )
             sns_errors.append(
                 metrics(reconstructed, sns[-1], "decoded spectral coefficient")
             )
             result, sns_history = synthesize(
-                np.concatenate((reconstructed, np.zeros(80))), sns_history, window
+                np.concatenate((reconstructed, np.zeros(size - encoded))),
+                sns_history,
+                window,
             )
             sns_outputs.append(result)
     single, continuous, actual = map(np.concatenate, (single, continuous, actual))
@@ -303,7 +327,7 @@ def execute(args):
     report = {
         "schema_version": 1,
         "source_id": args.source,
-        "profile": "10ms",
+        "profile": args.profile,
         "passthrough_pcm_identical": True,
         "captured_pre_store_matches_pcm": True,
         "window_sha256": sha256(window.astype("<f4").tobytes()),
@@ -342,6 +366,7 @@ def main():
     parser.add_argument(
         "--corpus", type=Path, default=Path("tests/fixtures/lc3_reference")
     )
+    parser.add_argument("--profile", choices=PROFILES, default="10ms")
     parser.add_argument("--source", default="syn.tone_1000hz")
     parser.add_argument("--output", type=Path, required=True)
     return execute(parser.parse_args())

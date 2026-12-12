@@ -2,8 +2,9 @@
 
 This is the finite-source and receive-accounting contract. Real socket regression
 and encoded endpoint-profile tests are not physical RF acceptance. Initial fresh
-physical content witnesses and a maintained run owner exist. Perturbation controls,
-frozen runtime gates and complete item acceptance remain unfinished (PB-047).
+physical content witnesses and a maintained run owner exist. The receiver
+summary checks still need a fresh hardware run. Measuring the effect of tracing
+on the receiver remains open (PB-047).
 
 ## Offline selection
 
@@ -81,6 +82,20 @@ episodes cannot become accepted exports. UART supplies episode begin/end totals.
 The current trace build has little RAM headroom; this is not authority to reduce
 production buffers, stacks or supported geometry.
 
+Build the diagnostic images in a new directory from the pinned development shell.
+This command only builds the images.
+
+```sh
+west build -b nrf54l15dk/nrf54l15/cpuapp -d /absolute/new-trace-build -- \
+  -DCONFIG_USE_SEGGER_RTT=y -DCONFIG_HIL_LC3_SDU_TRACE=y
+```
+
+Check the receiver's resolved `.config` for both options. The CPUAPP ELF must
+export `_SEGGER_RTT` and `__wrap_audio_stream_session_recv`. At `7f2777d`
+the linker reported 163,572 of 163,840 RAM bytes in use. The 268-byte margin
+only describes static allocation. Measure stack use and tracing overhead on
+the bound hardware before drawing runtime conclusions.
+
 `--corpus-barrier` keeps the finite source waiting after transport acquisition.
 The run owner must finish HCI attachment identity checks before taking the
 receiver probe for RTT, arm the receiver with the fresh source nonce, then publish
@@ -142,11 +157,24 @@ are not reused. A recursive `evidence-seal.json` hashes stopped raw data, child
 attachment evidence and source ledgers, rejects symlinks/non-regular files, and is
 reloaded and verified. The existing flat child HIL manifests remain intact.
 
-`capture_complete`, `content_mapping_passed`, and `complete_delivery` are distinct
-results. Zero process exit means capture/accounting completed, not that every
-intended event arrived. `accepted` remains false because this lane does not evaluate
-frozen runtime gates or instrumentation perturbation. Missing events stay in the
-ledger. No driver/controller decoder/analog acceptance is inferred.
+`delivery.json` separates `content_mapping_passed` from `complete_delivery`.
+The checker verifies source IDs, per-channel payload hashes, frame duration,
+event counts and the nonce against the selected corpus and writer journal.
+Each write must have a JSON boolean success value and no error. Missing
+events stay in the ledger even when delivery meets the transport floor.
+
+After saving the mapping, the runner records `receiver_transport` in
+`result.json`. It checks the raw UART log for warnings and requires a matching
+arm followed by one teardown summary per slot. The existing HIL checks apply
+the valid-delivery floor, PLC ceiling and error counters. The runner also
+compares each slot's valid count with the number of mapped payloads. Audio
+counters reset after the first disable, so the second Mode A summary can
+legitimately report zero decoded frames.
+
+A failed receiver check returns nonzero and preserves the completed capture
+and its violations. Zero exit allows some missing events within the frozen
+limits. Check `complete_delivery` for lossless delivery in this run.
+`accepted` stays false pending separate tracing and runtime qualification.
 
 Optional `--logic-driver fx2lafw:conn=BUS.ADDRESS` adds a bounded passive window on
 the freshly resolved known analyzer. The owner requires one matching `0925:3881`
