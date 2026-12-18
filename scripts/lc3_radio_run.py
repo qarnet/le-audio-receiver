@@ -37,9 +37,9 @@ from hil.model import load_logical_fixture, load_physical_binding
 from hil.serial_io import SerialConsole, strip_vt100
 from hil.session import load_session, revalidate_session
 from lc3_decode_run import Cancelled
-from lc3_delivery import account, parse_receiver
+from lc3_delivery import account_files, parse_receiver
 from lc3_reference import require, sha256
-from lc3_rtt import RTTReader, rtt_rows
+from lc3_rtt import RTTReader, receiver_export
 from i2s_words import decode as decode_i2s, load_archive
 
 
@@ -53,6 +53,8 @@ def evaluate_receiver(raw, delivery):
     summaries = parse_stream_summary(text)
     if text.count("LC3_RX_ARM") != 1 or not arm or arm.group(1) != delivery["nonce"]:
         violations.append("missing, stale or duplicate receiver arm")
+    elif "LC3_RX_BEGIN" in text[: arm.start()]:
+        violations.append("receiver dump before receiver arm")
     elif parse_stream_summary(text[: arm.start()]):
         violations.append("stream summary before receiver arm")
     if len(re.findall(r"Stream\[[^\r\n]*?\] summary:", text)) != len(summaries):
@@ -518,30 +520,9 @@ def execute(args):
         console.close()
         identity("06-post-close")
         raw = (root / "receiver.log").read_bytes()
-        begins = re.findall(rb"LC3_RX_BEGIN[^\r\n]+", raw)
-        ends = re.findall(rb"LC3_RX_END[^\r\n]+", raw)
-        require(
-            len(begins) == len(ends) == 1, "missing/duplicate receiver episode framing"
-        )
-        export = (
-            b"\n".join(
-                [
-                    begins[0],
-                    *rtt_rows((root / "receive.rtt").read_bytes(), nonce),
-                    ends[0],
-                ]
-            )
-            + b"\n"
-        )
+        export = receiver_export(raw, (root / "receive.rtt").read_bytes(), nonce)
         (root / "receive-export.log").write_bytes(export)
-        delivery = account(
-            source,
-            json.loads((submission / "intent.json").read_text()),
-            (submission / "submission.jsonl").read_text(),
-            json.loads((submission / "result.json").read_text()),
-            parse_receiver(export, nonce),
-            nonce,
-        )
+        delivery = account_files(source, submission, parse_receiver(export, nonce), nonce)
         (root / "delivery.json").write_text(json.dumps(delivery, indent=2) + "\n")
         report.update(
             status="capture-complete",

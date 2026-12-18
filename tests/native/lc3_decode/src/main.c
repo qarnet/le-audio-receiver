@@ -22,6 +22,16 @@ static uint32_t output_samples;
 static uint32_t output_blocks;
 static uint32_t current_event;
 static uint32_t interval_samples;
+static bool omitted_callback;
+
+enum gap_control {
+	GAP_SEQUENCE = 15, /* Sequence gap across a timestamp rebase. */
+	GAP_CADENCE,       /* Controller omits an event, HCI sequence contiguous. */
+	GAP_LEFT,
+	GAP_RIGHT,
+	GAP_BOTH, /* Both detectors see one omission. */
+	GAP_REBASE, /* Contiguous sequence, timestamp rebase: no synthesis. */
+};
 
 static void fail(void)
 {
@@ -52,7 +62,8 @@ static uint32_t le32(const uint8_t *p)
 static void emit_pcm(const int16_t *data, size_t count)
 {
 	uint8_t bytes[1920];
-	if (count != interval_samples || count > 960 || output_blocks != current_event) {
+	if (count != interval_samples || count > 960 || output_blocks > current_event ||
+	    (!omitted_callback && output_blocks != current_event)) {
 		fail();
 	}
 	for (size_t j = 0; j < count; j++) {
@@ -94,7 +105,7 @@ static void session_open(uint32_t frame_us, uint32_t channels, uint32_t octets, 
 		.frame_blocks_per_sdu = 1,
 		.chan_count = mode_a ? 1 : channels,
 	};
-	if (audio_stream_session_init() || audio_stream_session_config(0, &shape) ||
+	if (audio_stream_session_config(0, &shape) ||
 	    (mode_a && audio_stream_session_config(1, &shape)) || audio_stream_session_enable(0) ||
 	    (mode_a && audio_stream_session_enable(1))) {
 		fail();
@@ -134,7 +145,8 @@ int main(void)
 	if (memcmp(header, "LCD1", 4) || (channels != 1 && channels != 2) ||
 	    (frame_us != 7500 && frame_us != 10000) ||
 	    (octets != (frame_us == 7500 ? 90U : 120U)) || count == 0 || count > 10000 ||
-	    control > 14 ||
+	    control > GAP_REBASE || (control >= GAP_SEQUENCE && count < 4) ||
+	    ((control == GAP_LEFT || control == GAP_RIGHT) && channels != 2) ||
 	    ((control == 5 || control == 8 || control == 10 || control == 12 || control == 13) &&
 	     channels != 2) ||
 	    (control == 9 && channels != 1) || (control >= 6 && control <= 8 && count % 2U)) {
@@ -147,18 +159,61 @@ int main(void)
 	}
 	uint32_t samples = frame_us * 48000U / 1000000U;
 	interval_samples = samples * 2U;
-	bool mode_a = control == 5 || control == 8 || control == 10 || control == 12;
+	omitted_callback = control >= GAP_SEQUENCE;
+	bool mode_a = control == 5 || control == 8 || control == 10 || control == 12 ||
+		      control == GAP_LEFT || control == GAP_RIGHT;
 	bool use_session = control >= 3 && control != 11;
 	if (use_session) {
+		/* Boot once. Reinitializing on reconnect masks stale session state. */
+		if (audio_stream_session_init()) {
+			fail();
+		}
 		session_open(frame_us, channels, octets, mode_a);
 	}
 	for (uint32_t i = 0; i < count; i++) {
 		current_event = i;
 		transfer(0, payload, octets * channels, false);
+		if (omitted_callback) {
+			/* Trace the actual input event, including both outputs on resumption. */
+			uint32_t mid = count / 2U;
+			uint32_t ts = (i - mid) * frame_us - 50U;
+			uint16_t seq = (uint16_t)(i - mid);
+
+			if (control == GAP_CADENCE || control == GAP_BOTH) {
+				ts = 100000U + i * frame_us;
+			}
+			if (mode_a) {
+				/* Right arrives first, 100 us across the wrap from left. */
+				if ((i != mid || control != GAP_RIGHT) &&
+				    audio_stream_session_recv(1, true, true, ts + 100U, seq,
+							      payload + octets, octets)) {
+					fail();
+				}
+				if ((i != mid || control != GAP_LEFT) &&
+				    audio_stream_session_recv(0, true, true, ts, seq, payload,
+							      octets)) {
+					fail();
+				}
+			} else if (i != mid) {
+				if ((control == GAP_CADENCE || control == GAP_REBASE) && i > mid) {
+					seq--;
+				}
+				if (audio_stream_session_recv(0, true, true, ts, seq, payload,
+							      octets * channels)) {
+					fail();
+				}
+			}
+			continue;
+		}
 		if (use_session) {
 			bool reopened = control >= 6 && control <= 8 && i >= count / 2U;
 			if (reopened && i == count / 2U) {
 				audio_stream_session_rx_close();
+				size_t len = mode_a ? octets : octets * channels;
+				if (audio_stream_session_recv(0, true, true, 100000U + i * frame_us,
+							      i, payload, len) != -EINVAL) {
+					fail();
+				}
 				audio_stream_session_reset_all();
 				session_open(frame_us, channels, octets, mode_a);
 			}
@@ -178,6 +233,13 @@ int main(void)
 			    (mode_a && audio_stream_session_recv(
 					       1, right_valid, true, ts, event,
 					       right_valid ? payload + octets : NULL, octets))) {
+				fail();
+			}
+			/* Repeat the last right frame as an unmatched next half at
+			 * disconnect. It must never pair with the new session. */
+			if (control == 8 && i + 1U == count / 2U &&
+			    audio_stream_session_recv(1, true, true, ts + frame_us, event + 1U,
+						      payload + octets, octets)) {
 				fail();
 			}
 			continue;
@@ -213,7 +275,8 @@ int main(void)
 	if (nsi_host_read(0, &extra, 1) != 0) {
 		fail();
 	}
-	if (output_samples != count * samples * 2U) {
+	uint32_t expected_blocks = count - (control == GAP_REBASE ? 1U : 0U);
+	if (output_samples != expected_blocks * samples * 2U) {
 		fail();
 	}
 	if ((control == 9 || control == 10 || control == 11 || control == 12 || control == 13) &&

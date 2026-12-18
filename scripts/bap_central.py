@@ -561,10 +561,11 @@ def main():
 
         # ── 8. Stream LC3 SDUs every 10 ms ───────────────────────────
         if source:
-            bap_central_endpoint.refresh_frozen_transports(
-                bus, _dbus, endpoint.transports, source.profile
-            )
             if args.corpus_barrier is not None:
+                # Fail an already-invalid negotiation before arming the receiver.
+                bap_central_endpoint.refresh_frozen_transports(
+                    bus, _dbus, endpoint.transports, source.profile
+                )
                 print(
                     f"CORPUS_READY nonce={nonce} profile={source.profile} events={source.count}",
                     flush=True,
@@ -584,6 +585,11 @@ def main():
                     raise bap_central_session.CentralError(
                         "receiver arm barrier nonce mismatch"
                     )
+            # The barrier pumps D-Bus while waiting. Check the current
+            # allocation and QoS after that wait, before handing off sockets.
+            bap_central_endpoint.refresh_frozen_transports(
+                bus, _dbus, endpoint.transports, source.profile
+            )
             print(
                 f"[main] Streaming finite frozen corpus, nonce={nonce}, {source.count} events..."
             )

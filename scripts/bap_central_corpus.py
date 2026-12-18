@@ -13,7 +13,15 @@ import socket
 import threading
 import time
 
-from lc3_reference import member, require, sha256, validate_sources, validate_reference
+from bap_central_endpoint import frozen_transport_properties
+from lc3_reference import (
+    CorpusError,
+    member,
+    require,
+    sha256,
+    validate_sources,
+    validate_reference,
+)
 
 TRANSPORT_ROUTES = {
     "noise_vs_envelope": {
@@ -96,6 +104,44 @@ class FrozenSource:
         return (b"".join(values),) if self.mode == "stereo_b" else values
 
 
+def validate_transports(source, transports):
+    """Bind the negotiated LC3 bytes to the writer's ordered channel routes."""
+    routes = {"stereo_a": ([1, 2],), "stereo_b": ([3],), "mono": ([1], [2])}
+    require(
+        isinstance(transports, list)
+        and all(isinstance(t, dict) for t in transports)
+        and [t.get("channel_alloc") for t in transports] in routes[source.mode],
+        "invalid transport channel order",
+    )
+    size = source.octets * (2 if source.mode == "stereo_b" else 1)
+    integers = ("channel_alloc", "write_mtu", "frame_us", "frame_bytes", "codec")
+    for t in transports:
+        qos = t.get("qos")
+        require(
+            all(type(t.get(k)) is int for k in integers)
+            and t["write_mtu"] >= size
+            and t["frame_us"] == source.frame_us
+            and t["frame_bytes"] == source.octets
+            and isinstance(qos, dict)
+            and type(qos.get("Interval")) is int
+            and type(qos.get("SDU")) is int
+            and isinstance(t.get("configuration_hex"), str),
+            "wrong negotiated transport geometry",
+        )
+        try:
+            frozen_transport_properties(
+                {
+                    "Codec": t["codec"],
+                    "Configuration": bytes.fromhex(t["configuration_hex"]),
+                    "QoS": qos,
+                },
+                source.profile,
+                expected_channel=t["channel_alloc"],
+            )
+        except (ValueError, TypeError, OverflowError) as error:
+            raise CorpusError(f"invalid transport configuration: {error}") from error
+
+
 class FiniteWriter:
     """Own duplicate socket descriptors; never mutate caller's blocking flags."""
 
@@ -140,6 +186,11 @@ class FiniteWriter:
             return
         self.evidence.mkdir()
         try:
+            try:
+                validate_transports(self.source, self.transports)
+            except CorpusError as error:
+                raise CorpusStreamError(str(error)) from error
+            sockets = set()
             for t in self.transports:
                 duplicate = os.dup(t["fd"])
                 try:
@@ -148,6 +199,11 @@ class FiniteWriter:
                     os.close(duplicate)
                     raise
                 self._sockets.append(owned)
+                stat = os.fstat(owned.fileno())
+                identity = (stat.st_dev, stat.st_ino)
+                if identity in sockets:
+                    raise CorpusStreamError("Mode A requires distinct transport sockets")
+                sockets.add(identity)
                 if owned.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) not in (
                     socket.SOCK_DGRAM,
                     socket.SOCK_SEQPACKET,

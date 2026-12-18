@@ -213,6 +213,20 @@ class RTTReader:
             raise RuntimeError("; ".join(failures))
 
 
+def receiver_export(uart, rtt, nonce):
+    """Keep the original UART dump order when inserting the binary RTT records."""
+    require(
+        uart.count(b"LC3_RX_BEGIN") == uart.count(b"LC3_RX_END") == 1
+        and b"LC3_RX i=" not in uart,
+        "missing, duplicate or mixed receiver episode",
+    )
+    markers = re.findall(rb"LC3_RX_(?:BEGIN|END)[^\r\n]*", uart)
+    require(len(markers) == 2, "receiver markers must be on separate lines")
+    begin, end = markers
+    require(begin.startswith(b"LC3_RX_BEGIN"), "receiver end before begin")
+    return b"\n".join([begin, *rtt_rows(rtt, nonce), end, b""])
+
+
 def rtt_rows(raw, nonce):
     require(re.fullmatch(r"[0-9a-f]{32}", nonce) is not None, "invalid RTT nonce")
     require(len(raw) <= 150000, "RTT export exceeds budget")

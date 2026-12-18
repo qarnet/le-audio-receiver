@@ -12,7 +12,8 @@ import sys
 
 from bap_central_corpus import CorpusStreamError, FiniteWriter, FrozenSource
 from bap_central import CentralCleanup
-from lc3_delivery import account
+from bap_central_endpoint import frozen_transport_properties, selected_config
+from lc3_delivery import account_files
 from lc3_reference import CorpusError
 
 ROOT = Path(__file__).resolve().parents[1] / "tests/fixtures/lc3_reference"
@@ -25,7 +26,7 @@ class FrozenDatagrams(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.output = Path(self.temp.name) / "run"
 
-    def endpoints(self, mode):
+    def endpoints(self, mode, profile="10ms"):
         allocations = (
             (1, 2) if mode == "stereo_a" else (3,) if mode == "stereo_b" else (1,)
         )
@@ -35,8 +36,20 @@ class FrozenDatagrams(unittest.TestCase):
             self.addCleanup(owned.close)
             self.addCleanup(peer.close)
             peer.settimeout(2)
+            size = 120 if profile == "10ms" else 90
+            properties = frozen_transport_properties(
+                {
+                    "Codec": 6,
+                    "Configuration": selected_config(channel, profile),
+                    "QoS": {
+                        "Interval": 10000 if profile == "10ms" else 7500,
+                        "SDU": size * (2 if channel == 3 else 1),
+                    },
+                },
+                profile,
+            )
             records.append(
-                {"fd": owned.fileno(), "channel_alloc": channel, "write_mtu": 240}
+                dict(properties, fd=owned.fileno(), channel_alloc=channel, write_mtu=240)
             )
             peers.append(peer)
             owners.append(owned)
@@ -58,7 +71,7 @@ class FrozenDatagrams(unittest.TestCase):
             for mode in ("mono", "stereo_a", "stereo_b"):
                 with self.subTest(profile=profile, mode=mode):
                     source = self.source(mode, profile)
-                    records, peers, owners = self.endpoints(mode)
+                    records, peers, owners = self.endpoints(mode, profile)
                     writer = FiniteWriter(
                         source,
                         records,
@@ -100,7 +113,7 @@ class FrozenDatagrams(unittest.TestCase):
 
     def test_delivery_uses_writer_journal_and_independent_peer_bytes(self):
         source = FrozenSource.load(ROOT, "7p5ms", "stereo_a", route="noise_vs_envelope")
-        records, peers, _ = self.endpoints("stereo_a")
+        records, peers, _ = self.endpoints("stereo_a", "7p5ms")
         writer = FiniteWriter(source, records[::-1], nonce=NONCE, evidence=self.output)
         received = []
         writer.start()
@@ -120,19 +133,85 @@ class FrozenDatagrams(unittest.TestCase):
         finally:
             writer.stop()
             self.assertTrue(writer.join())
-        intent = json.loads((self.output / "intent.json").read_text())
-        rows = (self.output / "submission.jsonl").read_text()
-        terminal = json.loads((self.output / "result.json").read_text())
-        result = account(source, intent, rows, terminal, received, NONCE)
+        result = account_files(source, self.output, received, NONCE)
         self.assertTrue(result["complete_delivery"])
+        intent_path = self.output / "intent.json"
+        original = intent_path.read_text()
+        for key, value in (
+            ("configuration_hex", selected_config(2, "7p5ms").hex()),
+            ("qos", {"Interval": 10000, "SDU": 90}),
+            ("write_mtu", 89),
+        ):
+            intent = json.loads(original)
+            intent["transports"][0][key] = value
+            intent_path.write_text(json.dumps(intent))
+            with self.subTest(key=key), self.assertRaises(CorpusError):
+                account_files(source, self.output, received, NONCE)
+        intent_path.write_text(original)
+        # A later valid field must not mask stale identity or a failed write.
+        for name, field in (
+            ("intent.json", '"nonce":"' + "0" * 32 + '"'),
+            ("submission.jsonl", '"submitted":false'),
+            ("result.json", '"submission_complete":false'),
+        ):
+            path = self.output / name
+            original = path.read_text()
+            path.write_text(original.replace("{", "{" + field + ",", 1))
+            with self.subTest(name=name), self.assertRaisesRegex(
+                CorpusError, "duplicate JSON key"
+            ):
+                account_files(source, self.output, received, NONCE)
+            path.write_text(original)
         # A successful writer cannot hide a missing packet on the right stream.
         del received[13]
-        result = account(source, intent, rows, terminal, received, NONCE)
+        result = account_files(source, self.output, received, NONCE)
         self.assertFalse(result["complete_delivery"])
         self.assertEqual([s["missing_indices"] for s in result["streams"]], [[], [6]])
         received[1]["payload"] = received[0]["payload"]
         with self.assertRaisesRegex(CorpusError, "wrong payload"):
-            account(source, intent, rows, terminal, received, NONCE)
+            account_files(source, self.output, received, NONCE)
+
+    def test_mode_a_rejects_aliased_socket_or_changed_channel_then_retries(self):
+        source = FrozenSource.load(ROOT, "10ms", "stereo_a", route="noise_vs_envelope")
+        records, peers, owners = self.endpoints("stereo_a")
+        alias = owners[0].dup()
+        self.addCleanup(alias.close)
+        for reason, changed in (
+            ("socket", dict(records[1], fd=alias.fileno())),
+            (
+                "channel",
+                dict(records[1], configuration_hex=selected_config(1, "10ms").hex()),
+            ),
+        ):
+            writer = FiniteWriter(
+                source,
+                [records[0], changed],
+                nonce=NONCE,
+                evidence=self.output.with_name(reason),
+            )
+            try:
+                with self.subTest(reason=reason), self.assertRaisesRegex(
+                    CorpusStreamError, reason
+                ):
+                    writer.start()
+            finally:
+                writer.stop()
+                self.assertTrue(writer.join())
+            for peer in peers:
+                peer.setblocking(False)
+                with self.assertRaises(BlockingIOError):
+                    peer.recv(1024)
+                peer.settimeout(2)
+        writer = FiniteWriter(source, records, nonce="f" * 32, evidence=self.output)
+        writer.start()
+        try:
+            for i in range(source.count):
+                self.assertEqual(tuple(p.recv(1024) for p in peers), source.frame(i))
+            self.assertTrue(writer.join())
+            self.assertTrue(writer.complete)
+        finally:
+            writer.stop()
+            self.assertTrue(writer.join())
 
     def test_one_mode_a_fd_failure_accounts_partial_event_and_stops_both(self):
         source = self.source("stereo_a")

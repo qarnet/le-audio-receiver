@@ -188,7 +188,7 @@ def matches_profile(configuration, profile):
     )
 
 
-def frozen_transport_properties(properties, profile):
+def frozen_transport_properties(properties, profile, *, expected_channel=None):
     configuration = bytes(bytearray(properties.get("Configuration", [])))
     if int(properties.get("Codec", -1)) != LC3_CODEC or not matches_profile(
         configuration, profile
@@ -198,6 +198,8 @@ def frozen_transport_properties(properties, profile):
     if fields is None:
         raise ValueError("frozen codec/configuration mismatch")
     channel = int.from_bytes(fields[3], "little")
+    if expected_channel is not None and channel != expected_channel:
+        raise ValueError("frozen transport channel changed after acquisition")
     us, octets, duration = profile_shape(profile)
     qos = dict(properties.get("QoS", {}))
     actual_interval = int(qos.get("Interval", -1))
@@ -222,7 +224,9 @@ def refresh_frozen_transports(bus, dbus_mod, transports, profile):
         )
         try:
             actual = frozen_transport_properties(
-                properties.GetAll("org.bluez.MediaTransport1"), profile
+                properties.GetAll("org.bluez.MediaTransport1"),
+                profile,
+                expected_channel=transport["channel_alloc"],
             )
         except Exception as error:
             print(f"[error] Frozen transport properties failed: {error}")

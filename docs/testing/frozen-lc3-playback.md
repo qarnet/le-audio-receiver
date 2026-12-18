@@ -162,10 +162,31 @@ The checker verifies source IDs, per-channel payload hashes, frame duration,
 event counts and the nonce against the selected corpus and writer journal.
 Each write must have a JSON boolean success value and no error. Missing
 events stay in the ledger even when delivery meets the transport floor.
+The writer checks the negotiated LC3 channel allocation, profile, QoS interval,
+SDU size and write MTU before sending. Mode A requires two distinct sockets:
+duplicating a descriptor cannot supply the second channel. When the receiver
+arm barrier is active, the central reads the transport properties again after
+the wait.
+
+Replay checks the recorded transport configuration and the Linux monotonic
+write times. Both Mode A writes share one scheduled target. Each write must
+start at or after its target and the previous return, and finish at or after
+its start. These checks do not set a jitter limit or measure controller time.
+
+For each missing source index, `losses` reports `invalid`, `empty` or
+`no_callback` using the stream's observed sequence offset. `no_callback`
+means no corresponding record in the capture; it does not identify where
+the loss occurred. `outside_extent_faults` lists invalid or empty callbacks
+before or after the mapped source range. They cannot fill a missing index.
+
+Duplicate JSON keys invalidate the intent, submission journal or terminal
+report. The runner requires one UART begin marker followed by one end
+marker on another line. It rejects mixed UART and RTT data records rather
+than discarding the UART records when combining the two captures.
 
 After saving the mapping, the runner records `receiver_transport` in
 `result.json`. It checks the raw UART log for warnings and requires a matching
-arm followed by one teardown summary per slot. The existing HIL checks apply
+arm before the dump and before each slot's teardown summary. The existing HIL checks apply
 the valid-delivery floor, PLC ceiling and error counters. The runner also
 compares each slot's valid count with the number of mapped payloads. Audio
 counters reset after the first disable, so the second Mode A summary can

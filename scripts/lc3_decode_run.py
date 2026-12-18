@@ -18,6 +18,7 @@ import time
 from lc3_reference import CorpusError, require, sha256
 
 DIAGNOSTIC_LIMIT = 65536
+GAP_SEQUENCE, GAP_CADENCE, GAP_LEFT, GAP_RIGHT, GAP_BOTH, GAP_REBASE = range(15, 21)
 RESULT = re.compile(
     rb"^LC3_RESULT blocks=(\d+) samples=(\d+) total=(\d+) plc=(\d+) errors=(\d+)$", re.M
 )
@@ -35,25 +36,35 @@ class Cancelled(BaseException):
 
 def validate(pcm, trace, stdout, stderr, count, frame_us, channels, control):
     interval = frame_us * 48000 // 1000000 * 2
-    require(len(pcm) == count * interval * 2, "decoder output extent mismatch")
-    require(len(trace) == count * 8, "decoder event extent mismatch")
+    output_count = count - int(control == GAP_REBASE)
+    require(len(pcm) == output_count * interval * 2, "decoder output extent mismatch")
+    require(len(trace) == output_count * 8, "decoder event extent mismatch")
     events = list(struct.iter_unpack("<II", trace))
+    expected_events = [(i, interval) for i in range(count)]
+    if control == GAP_REBASE:
+        del expected_events[count // 2]
+    elif control in (GAP_SEQUENCE, GAP_CADENCE, GAP_LEFT, GAP_RIGHT, GAP_BOTH):
+        # The next callback must render the missing interval before its own.
+        expected_events[count // 2] = (count // 2 + 1, interval)
     require(
-        events == [(i, interval) for i in range(count)],
+        events == expected_events,
         "decoder event order/size mismatch",
     )
     matches = RESULT.findall(stdout)
     require(len(matches) == 1, "missing/duplicate decoder result")
     blocks, words, total, plc, errors = map(int, matches[0])
-    expected_plc = (
-        channels if control in (11, 13) else 1 if control in (9, 10, 12) else 0
-    )
+    expected_plc = 0
+    if control in (11, 13, GAP_SEQUENCE, GAP_CADENCE, GAP_BOTH):
+        expected_plc = channels
+    elif control in (9, 10, 12, GAP_LEFT, GAP_RIGHT):
+        expected_plc = 1
     expected_errors = 1 if control == 14 else 0
     require(
-        blocks == count and words == count * interval, "decoder interval count mismatch"
+        blocks == output_count and words == output_count * interval,
+        "decoder interval count mismatch",
     )
     require(
-        total == (0 if control == 2 else count * channels)
+        total == (0 if control == 2 else output_count * channels)
         and plc == expected_plc
         and errors == expected_errors,
         "unexpected decoder PLC/error/frame counts",

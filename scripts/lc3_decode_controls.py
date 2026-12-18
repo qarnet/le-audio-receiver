@@ -12,6 +12,14 @@ import sys
 
 from lc3_decode_compare import compare, decode as native_decode, samples
 from lc3_decode_build import identity as build_identity
+from lc3_decode_run import (
+    GAP_SEQUENCE,
+    GAP_CADENCE,
+    GAP_LEFT,
+    GAP_RIGHT,
+    GAP_BOTH,
+    GAP_REBASE,
+)
 from lc3_reference import (
     CorpusError,
     member,
@@ -45,6 +53,16 @@ def execute(args):
         name = f"attempt-{len(args.attempts):03d}"
         args.attempts.append(name)
         return native_decode(*parameters, evidence=args.output / name)
+
+    def check_rebase(raw, us, channels, octets, count):
+        # A backwards timestamp alone is ambiguous. Production rebases without
+        # PLC. Compare with a fresh decoder fed only the remaining packets.
+        size = channels * octets
+        mid = count // 2 * size
+        compact = raw[:mid] + raw[mid + size :]
+        expected, _ = decode(args.executable, compact, us, channels, octets, count - 1)
+        actual, _ = decode(args.executable, raw, us, channels, octets, count, GAP_REBASE)
+        require(actual == expected, "timestamp rebase changed delivered history")
 
     rows = []
     for profile, geometry in reference["profiles"].items():
@@ -126,6 +144,12 @@ def execute(args):
             "mono loss placement/response mismatch",
         )
         require(retry == clean, "rejected session SDU poisoned valid retry/history")
+        check_rebase(tone_raw, us, 1, octets, tone["frame_count"])
+        for control in (GAP_SEQUENCE, GAP_CADENCE, GAP_BOTH):
+            recovered, _ = decode(
+                args.executable, tone_raw, us, 1, octets, tone["frame_count"], control
+            )
+            require(recovered == direct_plc, f"mono gap recovery differs: {control}")
         (args.output / (profile + "-runtime.log")).write_bytes(log)
         for name, pcm in (("ordinary", ordinary), ("reset", reset)):
             (args.output / (profile + "-" + name + ".pcm")).write_bytes(pcm)
@@ -173,6 +197,12 @@ def execute(args):
             require(
                 reopened == modea * 2, "Mode A reopen retained prior decoder history"
             )
+            reopened_b, _ = decode(
+                args.executable, raw * 2, us, 2, octets, left["frame_count"] * 2, 7
+            )
+            require(
+                reopened_b == modeb * 2, "Mode B reopen retained prior decoder history"
+            )
             lost, _ = decode(
                 args.executable, raw, us, 2, octets, left["frame_count"], 10
             )
@@ -205,6 +235,21 @@ def execute(args):
                 args.executable, raw, us, 2, octets, left["frame_count"], 11
             )
             require(both_lost == both_direct, "Mode B loss response/history differs")
+            check_rebase(raw, us, 2, octets, left["frame_count"])
+            for control, expected_pcm in (
+                (GAP_LEFT, lost),
+                (GAP_RIGHT, right_lost),
+                (GAP_SEQUENCE, both_direct),
+                (GAP_CADENCE, both_direct),
+                (GAP_BOTH, both_direct),
+            ):
+                recovered, _ = decode(
+                    args.executable, raw, us, 2, octets, left["frame_count"], control
+                )
+                require(
+                    recovered == expected_pcm,
+                    f"stereo gap recovery differs: {route['id']} control={control}",
+                )
             actual = samples(modea)
             metrics = []
             for channel, c in enumerate((left, right)):
@@ -237,6 +282,7 @@ def execute(args):
     report = {
         "schema_version": 1,
         "controls_passed": True,
+        "omitted_callback_recovery_passed": True,
         "scope": "native routing/history isolation, not all-corpus numerical acceptance",
         "executable_sha256": sha256(args.executable.read_bytes()),
         "source_index_sha256": sha256((args.root / "source-index.json").read_bytes()),

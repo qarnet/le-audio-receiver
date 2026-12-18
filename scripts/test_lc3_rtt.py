@@ -10,7 +10,7 @@ import zlib
 
 from lc3_delivery import parse_receiver
 from lc3_reference import CorpusError
-from lc3_rtt import RTTReader, rtt_rows
+from lc3_rtt import RTTReader, receiver_export, rtt_rows
 
 
 SERVER = """
@@ -152,12 +152,26 @@ class RTTEncodedTraffic(unittest.TestCase):
             + payload
         )
 
-    def decode(self, raw):
+    def markers(self):
         begin = f"LC3_RX_BEGIN version=1 nonce={self.nonce} count=1 bytes=4 dropped=0 oversize=0 expired=0".encode()
         end = f"LC3_RX_END nonce={self.nonce} count=1".encode()
-        return parse_receiver(
-            b"\n".join([begin, *rtt_rows(raw, self.nonce), end]), self.nonce
-        )
+        return begin, end
+
+    def decode(self, raw):
+        uart = b"uart:~$ " + b"\r\n".join(self.markers()) + b"\r\n"
+        return parse_receiver(receiver_export(uart, raw, self.nonce), self.nonce)
+
+    def test_splice_rejects_reordered_duplicate_and_mixed_uart_records(self):
+        begin, end = self.markers()
+        for lines in (
+            (end, begin),
+            (begin + end,),
+            (begin, b"LC3_RX_BEGIN", end),
+            (begin, end, b"LC3_RX_END"),
+            (begin, b"LC3_RX i=0 slot=1", end),
+        ):
+            with self.subTest(lines=lines), self.assertRaises(CorpusError):
+                receiver_export(b"\r\n".join(lines), self.packet(), self.nonce)
 
     def test_binary_packet_survives_full_encoded_boundary(self):
         records = self.decode(self.packet())

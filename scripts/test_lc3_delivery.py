@@ -8,6 +8,7 @@ import unittest
 import zlib
 
 from bap_central_corpus import FrozenSource
+from bap_central_endpoint import selected_config
 from lc3_delivery import account, parse_receiver
 from lc3_radio_run import evaluate_receiver
 from lc3_reference import CorpusError, sha256
@@ -26,6 +27,7 @@ class DeliveryAccounting(unittest.TestCase):
             route=None if mode == "mono" else "noise_vs_envelope",
         )
         streams = 2 if mode == "stereo_a" else 1
+        allocations = {"mono": [1], "stereo_a": [1, 2], "stereo_b": [3]}[mode]
         intent = {
             "schema_version": 1,
             "nonce": NONCE,
@@ -36,6 +38,18 @@ class DeliveryAccounting(unittest.TestCase):
             "mode": mode,
             "reference_index_sha256": source.reference_index_sha256,
             "intended_events": source.count,
+            "transports": [
+                {
+                    "channel_alloc": alloc,
+                    "write_mtu": 240,
+                    "frame_us": 10000,
+                    "frame_bytes": 120,
+                    "codec": 6,
+                    "configuration_hex": selected_config(alloc, "10ms").hex(),
+                    "qos": {"Interval": 10000, "SDU": 240 if alloc == 3 else 120},
+                }
+                for alloc in allocations
+            ],
             "event_payload_sha256": [
                 [sha256(p) for p in source.frame(i)] for i in range(source.count)
             ],
@@ -58,6 +72,9 @@ class DeliveryAccounting(unittest.TestCase):
                         "event": i,
                         "stream": stream,
                         "submitted": True,
+                        "intended_monotonic_ns": i * 10000000,
+                        "submit_monotonic_ns": i * 10000000 + stream * 100,
+                        "return_monotonic_ns": i * 10000000 + stream * 100 + 50,
                         "payload_sha256": sha256(payload),
                         "bytes": len(payload),
                     }
@@ -107,6 +124,47 @@ class DeliveryAccounting(unittest.TestCase):
         extra = uart.replace(f"={valid} ".encode(), f"={valid + 1} ".encode())
         self.assertFalse(evaluate_receiver(extra, result)["passed"])
 
+    def test_loss_observations_across_wrap_and_exact_floor(self):
+        source, intent, rows, terminal, received = self.fixture("stereo_a")
+        right = received[1::2]
+        right[0].update(flags=0, payload=b"")
+        right[6].update(payload=b"")
+        right[-1].update(flags=0, payload=b"")
+        del right[7:13]
+        right.insert(0, dict(right[0], sequence=65529))
+        observed = received[::2] + right
+        result = account(source, intent, rows, terminal, observed, NONCE)
+        left, right_stream = result["streams"]
+        self.assertEqual(left["losses"], [])
+        self.assertEqual(
+            right_stream["losses"],
+            [{"index": 0, "observation": "invalid"}, {"index": 6, "observation": "empty"}]
+            + [{"index": i, "observation": "no_callback"} for i in range(7, 13)]
+            + [{"index": source.count - 1, "observation": "invalid"}],
+        )
+        self.assertEqual(
+            right_stream["outside_extent_faults"],
+            [{"sequence": 65529, "observation": "invalid"}],
+        )
+        del observed[-2]
+        with self.assertRaisesRegex(CorpusError, "90%"):
+            account(source, intent, rows, terminal, observed, NONCE)
+
+    def test_submission_clock_requires_paired_targets_and_serial_writes(self):
+        source, intent, rows, terminal, received = self.fixture("stereo_a")
+        for index, key, value in (
+            (1, "intended_monotonic_ns", 1),
+            (1, "submit_monotonic_ns", 49),
+            (2, "submit_monotonic_ns", 9999999),
+            (2, "return_monotonic_ns", 9999999),
+            (2, "return_monotonic_ns", True),
+            (2, "intended_monotonic_ns", None),
+        ):
+            lines = rows.splitlines()
+            lines[index] = json.dumps({**json.loads(lines[index]), key: value})
+            with self.subTest(key=key, value=value), self.assertRaises(CorpusError):
+                account(source, intent, "\n".join(lines), terminal, received, NONCE)
+
     def test_receiver_transport_checks_are_separate_from_content_mapping(self):
         source, intent, rows, terminal, received = self.fixture("stereo_a")
         delivery = account(source, intent, rows, terminal, received, NONCE)
@@ -129,6 +187,7 @@ class DeliveryAccounting(unittest.TestCase):
             clean + second,
             clean + b"Stream[0] summary: SDUs=broken\r\n",
             first + arm + second,
+            b"LC3_RX_BEGIN version=1\r\n" + clean,
             clean.replace(NONCE.encode(), b"0" * 32),
             clean.replace(b"plc=9", b"plc=10"),
             clean.replace(b"decoded=0 plc=0", b"decoded=0 plc=1"),
@@ -214,6 +273,9 @@ class DeliveryAccounting(unittest.TestCase):
                     "event": i,
                     "stream": 0,
                     "submitted": True,
+                    "intended_monotonic_ns": i * 10000000,
+                    "submit_monotonic_ns": i * 10000000,
+                    "return_monotonic_ns": i * 10000000 + 50,
                     "payload_sha256": intent["event_payload_sha256"][i][0],
                     "bytes": 120,
                 }

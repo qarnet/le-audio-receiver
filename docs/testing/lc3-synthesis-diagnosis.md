@@ -1,4 +1,62 @@
-# LC3 conditional synthesis arithmetic diagnosis (PB-044)
+# LC3 spectral and synthesis diagnosis (PB-044)
+
+## Reconstruct the spectrum from the encoded frames
+
+`scripts/lc3_spectral_check.py` checks whether the 48 kHz decoder and the
+independent reference disagree because of scoring, bitstream interpretation
+or numerical processing. It reads a complete `decoder` comparison and the
+external LC3 v1.0 specification text. Use the ordinary and instrumented builds
+from the [native decoder guide](../../tests/native/lc3_decode/README.md).
+Set `BT_LIBRARY` to the local Bluetooth reference library and `RUN` to an
+external directory. Each output directory must be new.
+
+```sh
+python3 scripts/lc3_decode_compare.py \
+  --executable "$RUN/native/zephyr/zephyr.exe" --output "$RUN/decoder"
+```
+
+The comparison exits nonzero on the known RMS failures. Check `status` in
+`decoder/result.json` before continuing. The diagnostic requires `complete`
+and all indexed cases, including failures.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 scripts/lc3_spectral_check.py \
+  --spec "$BT_LIBRARY/agent-reference/pdf/LC3_Specification_v1.0.md" \
+  --decoder "$RUN/decoder" --instrumented "$RUN/trace/zephyr/zephyr.exe" \
+  --output "$RUN/spectral"
+```
+
+The script pins the extract by SHA-256. The 14 table declarations used here
+matched the original PDF text after whitespace removal (PDF SHA-256
+`ad6724a660ef922db88112bf946f6e61752d7b0d999cbee42c108d0ce9e217bf`).
+Keep the PDF, extract and reference tooling outside the repository.
+
+The diagnostic reads the WAV with Python's `wave` module and recomputes
+normalized RMS and maximum error in binary64. It checks both channels,
+input and output hashes and the original scores. It then reads the raw frame
+bits, decodes arithmetic symbols and side fields, applies residuals, noise
+filling, global gain and temporal noise shaping (TNS), and runs the existing
+double-precision SNS and synthesis calculations with section 3.7 tables.
+Only the two frozen 96 kb/s profiles are supported. LSB mode and active
+long-term postfiltering are rejected.
+
+For each native numerical failure, the diagnostic runs the instrumented
+decoder and checks that its PCM equals the ordinary output. The trace supplies
+observations only. `pre_sns_max` and `pre_sns_rms` measure spectral
+coefficient differences before SNS. Untraced cases have null values.
+`vs_native` and `vs_reference` measure PCM differences in S16 counts.
+`sine` uses equation 122 directly. `q15` rounds only the reflection
+coefficients to Q15, as in the pinned liblc3 `src/tns.c`. Neither path
+fits gain or delay. A completed diagnostic is not a passing decoder verdict.
+
+At `92df14f`, both reconstructions yielded the same 57 passes and 15 RMS
+failures as the production decoder against frozen PCM. The Q15 version
+differed from native PCM by at most one count across 19,404 frames. These
+results narrow the disagreement to the numerical outputs of the two decoders.
+They do not identify a faulty codec stage in the fixed-point binary or show
+that a prescribed-material threshold applies to arbitrary synthetic signals.
+
+## Inspect synthesis using captured inputs
 
 The optional native observer calls real SNS/IMDCT exactly once and exports exact
 binary32 stage data through a separately bounded inherited FD. SDK and production
@@ -14,20 +72,21 @@ python3 scripts/lc3_synthesis_check.py \
   --source syn.tone_1000hz --output /absolute/external/new-diagnosis
 ```
 
-Current observer accepts 10 ms/48 kHz. It captures decoded SNS indices/signs,
-selected Google binary32 codebooks/gain, band limits, pre/post-SNS spectrum, post-SNS
-480-coefficient spectrum, 300-entry overlap before/after and 480-entry IMDCT output.
+The observer accepts 10 ms and 7.5 ms at 48 kHz. It captures decoded SNS
+indices and signs, selected Google binary32 codebooks and gain, band limits,
+pre/post-SNS spectrum, zero-padded IMDCT input, overlap before and after,
+and IMDCT output.
 MDI1 captures retain old IMDCT-only support; MDI2 adds paired SNS records. Order,
 extent, finite values and band-limit checks reject incomplete or malformed data.
 Public final PCM must remain byte-identical to the ordinary executable.
 
-## Independent calculations and limits
+### Independent calculations and limits
 
-The direct binary64 inverse transform uses normative orthonormal normalization
-`sqrt(2/480)`, full 960-sample cosine basis, reversed window, 180-sample zero area,
-and chronological 300-sample overlap. The observed Google 780-entry binary32 window
-is promoted exactly and padded at its analysis-window end, not replaced with copied
-restricted normative tables. One-call checks condition on captured prior overlap;
+The direct binary64 inverse transform uses `sqrt(2/N)` normalization, a
+`2N`-sample cosine basis and a reversed window. At 10 ms, `N=480` with
+300 samples of overlap and 180 zeros. At 7.5 ms, `N=360` with 276 samples
+of overlap and 84 zeros. This check promotes the captured binary32 window
+to binary64 and pads the analysis-window end. One-call checks use captured prior overlap;
 continuous checks propagate independently from zero.
 
 SNS reconstruction uses an independent binomial signed-L1-ball count/unranking,
@@ -46,10 +105,11 @@ one S16 unit; double SNS plus synthesis does not explain the roughly 2.34-unit
 reference RMS disagreement. The same project limits remain failed. Package v1.0.8
 contains explicitly documented fixed-point reference V1.6.1B, not a presumed floating
 reference. No vendor or DUT defect is assigned from missing intermediate reference
-data. Upstream spectral reconstruction/reference fixed-point differences remain open.
+data. The raw-frame diagnostic above checks the inputs independently.
 
 ```sh
 python3 scripts/test_lc3_synthesis_check.py -v
+python3 scripts/test_lc3_spectral_check.py -v
 python3 scripts/test_lc3_decode_run.py -v
 ```
 

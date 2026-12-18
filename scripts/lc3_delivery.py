@@ -10,7 +10,8 @@ import re
 import struct
 import zlib
 
-from lc3_reference import CorpusError, integer, require, sha256
+from bap_central_corpus import validate_transports
+from lc3_reference import CorpusError, integer, json_file, require, sha256, unique_fields
 
 BEGIN = re.compile(
     rb"LC3_RX_BEGIN version=1 nonce=([0-9a-f]{32}) count=(\d+) bytes=(\d+) dropped=(\d+) oversize=(\d+) expired=([01])$"
@@ -81,6 +82,18 @@ def parse_receiver(raw, nonce):
     return records
 
 
+def account_files(source, submission, received, nonce):
+    """Read the three writer artifacts without last-key-wins JSON semantics."""
+    return account(
+        source,
+        json_file(submission / "intent.json"),
+        (submission / "submission.jsonl").read_text(encoding="utf-8"),
+        json_file(submission / "result.json"),
+        received,
+        nonce,
+    )
+
+
 def account(
     source, intent, submission_lines, terminal, received, nonce, receiver_slots=None
 ):
@@ -108,6 +121,7 @@ def account(
         "wrong source/corpus/profile identity",
     )
     streams = 2 if source.mode == "stereo_a" else 1
+    validate_transports(source, intent.get("transports"))
     receiver_slots = list(range(streams)) if receiver_slots is None else receiver_slots
     require(
         len(receiver_slots) == streams
@@ -131,10 +145,14 @@ def account(
         "intent payload order mismatch",
     )
     try:
-        submitted = [json.loads(line) for line in submission_lines.splitlines()]
+        submitted = [
+            json.loads(line, object_pairs_hook=unique_fields)
+            for line in submission_lines.splitlines()
+        ]
     except json.JSONDecodeError as error:
         raise CorpusError("malformed submission journal") from error
     require(len(submitted) == source.count * streams, "submission event count mismatch")
+    origin, previous_return = None, 0
     for row, (i, stream) in zip(
         submitted, ((i, s) for i in range(source.count) for s in range(streams))
     ):
@@ -149,6 +167,18 @@ def account(
             and integer(row.get("bytes"), "payload size") == len(expected[i][stream]),
             "submission content/stream mismatch",
         )
+        target, start, end = (
+            integer(row.get(key), key, minimum=0, maximum=2**63 - 1)
+            for key in ("intended_monotonic_ns", "submit_monotonic_ns", "return_monotonic_ns")
+        )
+        if origin is None:
+            origin = target
+        require(
+            target == origin + i * source.frame_us * 1000
+            and max(target, previous_return) <= start <= end,
+            "inconsistent submission timeline",
+        )
+        previous_return = end
     summaries = []
     for slot in range(streams):
         lookup = {}
@@ -156,6 +186,7 @@ def account(
             lookup.setdefault(row[slot], []).append(i)
         last_index, previous_seq, sequence_epoch, observed_offset = -1, None, 0, None
         matched, invalid, empty = [], [], []
+        faults = {}
         for record in (r for r in received if r["slot"] == receiver_slots[slot]):
             seq = record["sequence"]
             if previous_seq is not None:
@@ -169,9 +200,11 @@ def account(
             previous_seq = seq
             if not (record["flags"] & 1):
                 invalid.append(seq)
+                faults[sequence_epoch] = "invalid"
                 continue
             if not record["payload"]:
                 empty.append(seq)
+                faults[sequence_epoch] = "empty"
                 continue
             matches = lookup.get(record["payload"], [])
             require(matches, "wrong payload or receiver stream")
@@ -192,6 +225,12 @@ def account(
             matched.append(index)
         require(matched, "receiver stream has no independently identified payload")
         missing = [i for i in range(source.count) if i not in matched]
+        # Map faults only after the first unique payload anchors the unwrapped
+        # sequence. Leading/trailing callbacks can lie outside this finite run.
+        losses = [
+            {"index": i, "observation": faults.get(observed_offset + i, "no_callback")}
+            for i in missing
+        ]
         # Preserve frozen minimum valid transport fraction. This is not a PLC
         # verdict; production PLC and runtime gates remain independently required.
         require(
@@ -204,6 +243,12 @@ def account(
                 "intended": source.count,
                 "received_indices": matched,
                 "missing_indices": missing,
+                "losses": losses,
+                "outside_extent_faults": [
+                    {"sequence": epoch & 65535, "observation": kind}
+                    for epoch, kind in faults.items()
+                    if not 0 <= epoch - observed_offset < source.count
+                ],
                 "invalid_receiver_sequences": invalid,
                 "empty_receiver_sequences": empty,
                 "observed_sequence_offset": observed_offset,

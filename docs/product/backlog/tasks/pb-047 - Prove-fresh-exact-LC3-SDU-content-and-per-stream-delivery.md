@@ -4,7 +4,7 @@ title: Prove fresh exact LC3 SDU content and per-stream delivery
 status: In Progress
 assignee: []
 created_date: '2026-10-03 02:33'
-updated_date: '2026-12-12 19:56'
+updated_date: '2026-12-16 23:10'
 labels:
   - 'size:L'
   - 'area:testing'
@@ -59,6 +59,10 @@ Receive observation/retention design; byte/hash trust and collision policy; stim
 Local continuation: replay actual finite socket writer records through the delivery checker. Reject inconsistent source identity, failed submission records and stale or malformed receiver framing. Verify loss accounting and per-stream ordering with encoded data and run scripts/test-all.sh. Keep RF runtime and tracing overhead separate until a live fixture is available.
 
 Evaluate the receiver UART stream summaries and warnings against the existing HIL transport checks after preserving delivery.json. Test encoded transcripts for both stream counts, missing or stale summaries, PLC and fault boundaries. Report the receiver checks separately from capture completeness and tracing overhead.
+
+Keep fresh delivery evidence unambiguous. Reproduce duplicate JSON keys and reversed UART markers with host data. Reject conflicting writer records before counting delivery and verify dump order before joining RTT records to the UART log. Test real sockets, encoded packet replay, wrong chronology, malformed headers and valid recovery. Keep physical checks separate.
+
+Check Mode A endpoints for duplicate socket ownership before writing, validate the writer schedule and chronology on replay, and distinguish absent callbacks from invalid or empty ones by occurrence. Exercise failure and fresh retry through local sequenced packets, then run the host regression suite.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -87,4 +91,10 @@ Evaluate the receiver UART stream summaries and warnings against the existing HI
 2026-12-12: Reproduced acceptance of inconsistent source identity, contradictory success records and malformed receiver framing. The checker now rejects those inputs. A two-socket Mode A test at 7.5 ms used the real writer journal and received bytes, detected a missing right-channel packet across sequence wrap and rejected a substituted channel. The capture owner now saves the delivery mapping before evaluating UART warnings, per-slot counts and existing HIL transport limits. Encoded mono and Mode A transcripts exercise missing, stale, malformed and duplicate summaries, the PLC boundary, warnings, and counter disagreement. Host checks only. nix-nrf probes found no CMSIS-DAP device, so fresh physical delivery, tracing overhead, and loaded runtime remain unverified.
 
 2026-12-12 build and gate follow-up. The receiver, standalone source and HCI images built under nix-nrf-dev. All 73 receiver contract checks passed at 7f2777d. The optional RTT trace image used 163572 of 163840 CPUAPP RAM bytes, leaving 268 bytes of static headroom. Stack use and perturbation still need measurement. scripts/test-all.sh passed 112 unit children and both Bluetooth simulation children (17 scenarios in 26 runs, 60 ASCS cases in 65 render phases with 259 exchanges and 269 response records). Coverage refused the uncommitted changes, so the matrix also failed without its input. Both passed only in a separate clean checkout of 7f2777d. See /tmp/opencode/lc3-resume.YGGcrjkM/gate/all.log and checkpoint/phase.log. Fresh physical evidence and a clean gate for the edits remain pending.
+
+2026-12-16: Clean 92df14f passed scripts/test-all.sh 116/116 including coverage and matrix, BSim Stage 1 (17 scenarios, 26 runs) and ASCS (60 cases, 65 phases, 259 exchanges, 269 responses). Log SHA-256 48ddc379e036c056ffaa0a78e94e3da56ecb6aeb4c9b3ab01463720295e988bd. Reproduced two false positives in host evidence processing: later duplicate JSON fields masked submitted=false or a stale nonce, and collecting begin and end markers separately silently reordered a reversed UART dump. The runner now rejects duplicate fields in intent, journal and terminal evidence, enforces one ordered UART marker pair without mixed payload records and flags a dump before the arm. Actual two-socket Mode A writer evidence, missing events across wrap, and binary RTT/UART corruption and chronology controls passed. Post-edit python3 -m unittest discover -s scripts passed 481 tests; the clean gate predates these local edits. No device use. Fresh exact delivery, loaded runtime, stack margin and trace perturbation require simultaneous, exclusively assigned receiver and HCI central XIAOs with fresh identity and verified images. No physical acceptance.
+
+2026-12-16 software pass on edited 92df14f: reproduced a Mode A writer sending both streams to one SOCK_SEQPACKET endpoint through duplicated descriptors. The writer now rejects socket aliases and changed LC3 channel allocation before its first packet. The central refreshes transport properties after the arm wait. Replay validates the recorded configuration, QoS, write MTU, paired schedule and serial write timestamps. The sequence ledger distinguishes invalid, empty and absent callbacks across wrap, and reports faults outside the mapped range separately. Local tests include failure followed by fresh successful replay and a right-only 81/90 versus 80/90 boundary. A separate local cross-check sent 840 frozen packets over six mode/profile combinations, replayed actual peer bytes with synthetic receiver metadata, rejected substituted bytes, and decoded those bytes in native_sim. Mode A and B PCM hashes agreed at each duration. Midpoint omissions matched explicit-loss PCM. This does not establish Bluetooth delivery, hardware trace overhead or runtime acceptance.
+
+PB-044/047 edited snapshot: scripts/test-all.sh --phase unit passed 113/113 children, including bap_central_corpus, lc3_delivery and lc3_decode_run. Unit log SHA-256 b49e28b92e15a1b0aa2b252dbddb7547ecdacc66efb66ffa5448e023693b44fc. Manifest-only scripts/check-test-matrix.py reported zero errors and zero notes.
 <!-- SECTION:NOTES:END -->

@@ -65,6 +65,11 @@ Read `double_SNS_synthesis_vs_normal` and `double_SNS_synthesis_vs_reference`
 in `result.json` for the two separate comparisons. This calculation cannot
 validate the shared inputs or establish whole-codec conformance.
 
+To check the spectrum before SNS, use the [raw-frame diagnostic](../../../docs/testing/lc3-synthesis-diagnosis.md).
+It takes the complete decoder report, the instrumented executable and an
+external specification extract. It reconstructs the spectrum without using
+the observed coefficients, side data, codebooks or window as inputs.
+
 ## Comparison contract
 
 Compare the full continuous S16 output to `pcm-full.wav`, including final frame
@@ -107,6 +112,22 @@ silent-channel Mode A/B routes, and one-channel PLC isolation/interval extent.
 Independent numerical route metrics remain separate and can fail even when
 routing controls pass. PLC samples are not compared against a different
 implementation's concealment waveform.
+
+The omission controls skip the midpoint receive callback. For mono and Mode B,
+they test a sequence gap across timestamp wrap, a cadence gap with contiguous
+sequence numbers and a gap visible to both detectors. Each must produce one
+concealed interval before the next valid interval. A backwards timestamp with
+contiguous sequence numbers is a separate control: the receiver rebases without
+synthesizing a block. Its PCM must match decoding just the delivered frames.
+
+For Mode A, the right channel arrives first with a 100 us timestamp offset.
+Each side takes a turn missing one callback across wrap. The trace records the
+input event that triggered each output block, so the two blocks at recovery
+share an event number. The check compares the entire PCM history against
+explicit loss on that side and clean decoding on the other. Reconnect runs
+initialize the session once at boot, close and reset it, then reopen it.
+Mode A leaves a right half pending at disconnect. All three modes must
+reproduce the cold-start PCM on the second pass.
 
 The CLI tests challenge PCM-word corruption, sample shift, truncation/extra
 samples, wrong channel, unknown source and existing-output preservation through

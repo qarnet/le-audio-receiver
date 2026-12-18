@@ -79,16 +79,20 @@ def member(root, relative):
     return candidate
 
 
-def json_file(path):
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            require(key not in result, "duplicate JSON key")
-            result[key] = value
-        return result
+def unique_fields(items):
+    """Reject ambiguous evidence before JSON decoding can discard an earlier field."""
+    result = {}
+    for key, value in items:
+        require(key not in result, "duplicate JSON key")
+        result[key] = value
+    return result
 
+
+def json_file(path):
     try:
-        value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs)
+        value = json.loads(
+            path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields
+        )
     except (ValueError, UnicodeError) as error:
         raise CorpusError(f"invalid JSON: {path.name}: {error}") from error
     require(isinstance(value, dict), "manifest must be object")
