@@ -3,8 +3,7 @@
 #
 # The repo's clangd setup uses per-tree compile_commands.json symlinks so
 # clangd's closest-ancestor discovery picks the right database for each
-# image (see ~/.config/opencode/rules/clangd-zephyr.md for the full
-# background and AGENTS.md "LSP (clangd) setup" for the repo contract).
+# image (see docs/development/receiver-build.md for the repo contract).
 #
 # Five links are owned by the app CMakeLists (file(CREATE_LINK), emitted at
 # every configure):

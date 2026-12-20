@@ -101,7 +101,13 @@ Related but independent work belongs in the Description text.
 
 ## Lifecycle
 
-- **Implementation agents may only begin Ready work.**
+- **Direct owner requests** can proceed without a new backlog item. Check
+  for existing work first. If an item covers the request, use it; a direct
+  request does not override its status, dependencies or holds. Create an
+  item for untracked work only when the owner asks or agrees to track it.
+  The same scope, safety, verification and review requirements apply.
+- **Tracked work must be Ready before implementation begins.** The item
+  transitions, evidence and acceptance rules below apply to tracked work.
 - **An agent may take an item to Done** through the PR gate:
   1. acceptance criteria are checked from real evidence;
   2. repository gates are green;

@@ -453,12 +453,13 @@ guarantee. Related: Fixture lifecycle, Source serial protocol.
 
 ### Standing lab nRF hardware authority
 
-The user's standing authority applies to active and future System HIL work:
+For active and future System HIL work, first verify the scope of any
+standing approval under [lab authorization](../testing/receiver-lab.md).
+This plan does not establish access to a host or attached board.
 
-- Any attached Nordic nRF board may be used, flashed, erased, recovered, reset,
-  or debugged without separate per-action or per-run approval. Full erase and
-  recovery remain subject to target and tooling support.
-- Before any target-changing action, resolve identity with `nrf-probes` or the
+- Stop if approval for the host, operation, fixture or role is uncertain.
+  Keep the external session binding for direct diagnostics too.
+- Before any target-changing action, resolve identity with `nix-nrf probes` or the
   appropriate project identity resolver and retain raw identity evidence. Never
   rely on a static probe-to-board mapping, and never target an unknown or
   non-Nordic device.
@@ -497,8 +498,8 @@ Before touching hardware, runner must:
 5. save raw identity evidence in run directory;
 6. acquire an exclusive local lock for whole fixture tuple.
 
-Standing authority permits agents to flash or reset any attached Nordic nRF
-board after identity resolution and raw evidence capture. Never target unknown
+Flash or reset only within approved scope, after fresh identity resolution
+and raw evidence capture for the bound role. Never target unknown
 or non-Nordic hardware. The runner may own fixture-tuple execution when used,
 but direct debugger, serial, and board testing are also permitted.
 
@@ -512,9 +513,9 @@ separate identity-checked flashing; it is not hidden test cleanup.
 
 Define clean state as known test-owned state, not blank silicon.
 
-Erase and recovery are allowed diagnostic tools when they help establish known
-state, including full-chip erase where target and tooling support it. No
-separate approval is required under the standing authority, but every action
+Erase and recovery require verified approval for that operation and support
+from both target and tooling. There is no validated project recovery path
+for XIAO nRF54L15. Every authorized action
 must be targeted only after Nordic nRF identity is proven and must record board
 identity, reason, exact command, and resulting firmware/state. Preserve prior
 evidence; erasure or recovery does not authorize altering it or replace required
