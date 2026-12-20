@@ -42,7 +42,7 @@
 # $HOME/le-audio-test-results, so the retained output is uploaded as
 # evidence and failures remain diagnosable.
 #
-# Required: NCS v3.4.1 dev shell (nix develop / direnv allow).
+# Required: NCS v3.4.1 dev shell (nix develop or already approved direnv).
 #   ZEPHYR_BASE must be set. BabbleSim dependencies must be provisioned;
 #   scripts/bsim-stage1-run.sh derives BSIM_OUT_PATH via scripts/bsim-env.sh.
 #

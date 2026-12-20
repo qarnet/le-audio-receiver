@@ -5,7 +5,8 @@ flashing method. No ready-made release binaries are published. The receiver
 is the XIAO nRF54L15 with the I2S DAC; the second XIAO used for standalone
 source or Linux HCI central is a different board with the same chip. Never
 select the first nRF54L15 probe or assume a fixed probe, serial port, or HCI
-index identifies the receiver.
+index identifies the receiver. For project lab work, first verify
+[authorization and session binding](testing/receiver-lab.md).
 
 From the repository root, enter the NCS v3.4.1 dev shell and build. If already
 in an old v3.3.0 shell, use `env -u ZEPHYR_BASE nix develop` instead to avoid
@@ -13,6 +14,7 @@ mixing its `ZEPHYR_BASE` with the new toolchain:
 
 ```sh
 nix develop
+export PATH="$PWD/scripts/bin:$PATH"
 fw-build-54l15
 ```
 
@@ -24,7 +26,8 @@ receiver. Do not flash a receiver image onto the source/HCI XIAO.
 Before flashing, run `nix-nrf probes` and compare the live raw DP/AP/FICR
 identity and stable USB identity against the **receiver** role in the external
 two-XIAO session manifest. Resolve the receiver serial explicitly from that
-live session, not from family-only discovery. After confirming the role:
+live session, not from family-only discovery. Start the receiver console
+capture described below before invoking the helper, which resets the board:
 
 ```sh
 FW_NRF54L15_PROBE_SERIAL=RECEIVER_PROBE_FROM_LIVE_SESSION fw-flash-54l15
@@ -122,7 +125,7 @@ openocd
 
 1. Flashes app core (`merged.hex`, passed as arg by runner)
 2. Programs `UICR.APPROTECT`/`UICR.SECUREAPPROTECT` = Unprotected
-   (`0x50FA50FA`) so debug access survives resets (see AGENTS.md APPROTECT
+   (`0x50FA50FA`) so debug access survives resets (see the [historical APPROTECT](development/receiver-internals.md)
    gotcha: an erased UICR hard-locks the debug AP at every reset)
 3. Releases net core from FORCEOFF (`nrf53_cpunet_release`)
 4. Switches target to `nrf53.cpunet`, halts, probes flash bank 2

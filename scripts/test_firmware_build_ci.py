@@ -418,9 +418,9 @@ class TestWorkflowContract(unittest.TestCase):
         ]
         self.assertEqual(
             len(uses_lines),
-            15,
+            13,
             "expected five checkouts (two test workers, two firmware, release), "
-            "two Nix installers, two Nix store caches, two NCS caches, three "
+            "two Nix installers, two NCS caches, three "
             "uploads (two test workers, firmware), and one download (release)",
         )
 
@@ -624,7 +624,6 @@ class TestParallelTestJobsContract(unittest.TestCase):
     allowing firmware to start after only the independent unit evidence."""
 
     NIX_INSTALLER_SHA = "ef8a148080ab6020fd15196c2084a2eea5ff2d25"
-    CACHE_NIX_SHA = "7df957e333c1e5da7721f60227dbba6d06080569"
     ACTIONS_CACHE_SHA = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
 
     @staticmethod
@@ -651,6 +650,7 @@ class TestParallelTestJobsContract(unittest.TestCase):
         self.assertNotIn("contents: write", block, "%s must stay read-only" % name)
         self.assertNotIn("permissions:", block, "%s must inherit top-level read" % name)
         self.assertNotIn("outputs:", block, "%s must expose no outputs" % name)
+        self.assertNotIn("nix-community/cache-nix-action@", block)
 
         for needle in (
             "actions/checkout@%s" % CHECKOUT_SHA,
@@ -663,9 +663,6 @@ class TestParallelTestJobsContract(unittest.TestCase):
             "sudo docker image prune --all --force || true",
             "sudo docker builder prune -a --force || true",
             "DeterminateSystems/nix-installer-action@%s" % self.NIX_INSTALLER_SHA,
-            "nix-community/cache-nix-action@%s" % self.CACHE_NIX_SHA,
-            "primary-key: nix-${{ hashFiles('flake.lock') }}",
-            "gc-max-store-size: 6G",
             "actions/cache@%s" % self.ACTIONS_CACHE_SHA,
             "id: cache-ncs",
             "path: /home/runner/ncs",

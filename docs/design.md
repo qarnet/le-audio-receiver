@@ -211,8 +211,8 @@ Single workflow: `nix-nrf-dev` flake → `mkNrfShell`. All helpers in
 frequency term from PCLK-vs-GRTC measurement (nRF54L15), plus phase term
 from I2S buffer fill. Output in ppm, routed to platform-specific actuators
 (APLL or consumed by ASRC). The packet-repeat fallback no longer fires in
-steady state. See Part II §Clock recovery and `AGENTS.md` "Drift
-controller" for current production architecture.
+steady state. See Part II §Clock recovery and the drift controller in
+[receiver internals](development/receiver-internals.md) for current production architecture.
 
 > **Correction (R10, 2026-08-06):** the historical text below and the
 > "Drift measurement (production)" bullet previously claimed the nRF5340
@@ -385,7 +385,7 @@ hardware exists for it.
 4. **Testing is local-first** (ztest + bsim); CI revival is backlog.
 5. **No ignored warnings** — every build/boot/flashing warning is fixed at
    the source or explicitly suppressed with a recorded reason. See
-   `AGENTS.md` "Policy — never ignore warnings".
+   the [receiver warning policy](development/receiver-build.md#warning-policy).
 
 ---
 

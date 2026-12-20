@@ -38,9 +38,7 @@ _fw_require_env() {
   if [ -n "$missing" ]; then
     printf 'firmware tool error: %s\n' "$missing" >&2
     printf '\nEnter the dev shell first:\n' >&2
-    printf '  cd "$(git rev-parse --show-toplevel)" && nix develop\n' >&2
-    printf '  # or with direnv:\n' >&2
-    printf '  cd "$(git rev-parse --show-toplevel)" && direnv allow\n' >&2
+    printf '  cd "$(git rev-parse --show-toplevel)" && env -u ZEPHYR_BASE nix develop\n' >&2
     exit 1
   fi
 }

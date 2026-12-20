@@ -599,7 +599,7 @@ withdrawn SDC-defect escalation and its corrected DRGN-23776 citation
 in `docs/development/devzone-sdc-central-iso-tx-question-draft.md` and the
 review response there. The durable lessons (128 MHz throughput budget,
 mirrored controller-clock scheduling, telemetry semantics, investigation
-discipline) are pinned in `AGENTS.md` under "HIL source fixture timing".
+discipline) are pinned in [receiver internals](docs/development/receiver-internals.md) under "HIL source fixture timing".
 
 
 ### Plan revision and RH3a transport limits (2026-09-03)
@@ -3005,5 +3005,5 @@ on close).
   peripherals claiming the same pin produce no compile error. Verify pin
   assignments against all enabled peripherals by decoding the resolved
   `zephyr.dts` (psel encoding: `NRF_PSEL(fun, port, pin)` =
-  `(fun << 24) | ((port*32+pin) & 0x1ff)`). AGENTS.md documents a past
+  `(fun << 24) | ((port*32+pin) & 0x1ff)`). [Receiver internals](docs/development/receiver-internals.md) documents a past
   P1.10/P1.11/P1.12 conflict found this way.

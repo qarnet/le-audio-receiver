@@ -3,7 +3,7 @@
 BAP central test driver for LE Audio Receiver.
 
 Prerequisite: session-bound XIAO nRF54L15 HCI central attached with
-fw-attach-dongle (see AGENTS.md "Central setup"). Run this script WITHOUT sudo;
+fw-attach-dongle (see docs/testing/receiver-lab.md). Run this script WITHOUT sudo;
 only the optional raw-HCI subprocess uses sudo internally.
 
 Usage: python3 scripts/bap_central.py [--mono|--stereo] [--duration N] [--freq FREQ]

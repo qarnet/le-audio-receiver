@@ -374,19 +374,23 @@ JUnit, `MANIFEST.md`, and `SHA256SUMS`. External JUnit has `tests=20`,
 `failures=1`, `skipped=17`, and `errors=0`. Review criteria are not met.
 Physical RH3 acceptance is absent. Do not diagnose or retry from this record.
 
-## Current standing lab hardware authority (2026-08-23)
+## Historical lab hardware authority (2026-08-23)
+
+The following records the scope discussed in 2026, not approval for a
+current session. For all new work, including direct diagnostics, apply
+[lab authorization and binding](../testing/receiver-lab.md) first.
 
 The no-manual-hardware and matrix-runner-only wording in the following
 historical `## Hardware execution controls` section described diagnostic
 execution controls that applied when those records were created. It does not
 constrain future work after the user's standing authorization.
 
-Agents working in this repository may use any attached Nordic nRF development
-board without fresh per-action or per-run approval. Permitted actions include
+The standing grant covered attached Nordic nRF development boards in the
+approved lab without fresh per-action or per-run approval. Actions included
 read/debug access, serial interaction, reset, flash, full erase/recovery where
 target and tooling support it, DTR/RTS control, RF/Bluetooth testing, and
 firmware replacement. Before any target-changing action, resolve identity with
-`nrf-probes` or the appropriate project identity resolver and retain raw identity
+`nix-nrf probes` or the appropriate project identity resolver and retain raw identity
 evidence. Never rely on a static probe-to-board mapping or operate on unknown or
 non-Nordic hardware.
 

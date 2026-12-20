@@ -118,7 +118,8 @@ Load-bearing invariants include:
     bounded recovery attempts, 100-success probation, and cpuapp fallback.
 11. Warning policy remains strict.  No compiler/Kconfig/boot/OpenOCD warning is
     normalized.
-12. Probe identity remains runtime-resolved by `nrf-probes`; no static mapping.
+12. Resolve probe identity at runtime with `nix-nrf probes` and the
+    [bound lab session](../testing/receiver-lab.md); no static mapping.
 
 ## Scope
 

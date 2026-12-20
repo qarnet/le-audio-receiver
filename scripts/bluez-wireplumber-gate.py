@@ -1117,7 +1117,7 @@ class BluezWirePlumberGate:
                     )
                     and "dma corruption" not in line.lower()
                 ):
-                    # Skip the AGENTS.md gotcha about double-write
+                    # Avoid the double-write described in docs/development/receiver-internals.md
                     i2s_faults += 1
                     result.evidence.append(f"  I2S FAULT: {line[:200]}")
                 if re.search(r"offload.*(fault|fail|error|stall)", line, re.IGNORECASE):
