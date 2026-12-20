@@ -33,14 +33,15 @@
     }
   },
   "mcp": {
-    "serial-mcp": {
-      "enabled": true
-    },
-    "nordic-semiconductor-docs": {
-      "enabled": true
-    },
-    "zephyr-docs": {
-      "enabled": false
+    "servers": {
+      "serial-mcp": {
+        "type": "local",
+        "command": [
+          "serial-mcp",
+          "--transport=stdio",
+          "--allowlist=/dev/ttyACM*"
+        ]
+      }
     }
   }
 }
