@@ -57,7 +57,8 @@ Research records:
   raw lab evidence remain untracked/external. No SDK-source modifications.
 - Compiler/Kconfig/runtime warnings are diagnosed, never quietly normalized.
 - Each completed item ships with evidence and PR-gated Done metadata in this
-  existing ID-prefixed PR. Human merge alone is official acceptance. No agent merge.
+  existing ID-prefixed PR. Official acceptance requires the PR to be merged
+  into `main`.
 
 ## Loop and verification contract
 

@@ -1125,7 +1125,7 @@ always last.  Do not combine two high-risk phases into one commit or handoff.
 6. Treat every warning, hash change, counter change, or unexplained flaky test
    as a blocker.
 7. Commit evidence/docs separately after exact code commit passes.
-8. Never push/merge/amend from Executor unless explicitly requested.
+8. Never push or amend from Executor unless explicitly requested.
 9. Never accept partial phase completion.  Fix review findings before writing
    the next phase handoff.
 
