@@ -68,8 +68,7 @@ summaries and maintained guides in `docs/testing/ascs-protocol-regression.md`,
 `docs/testing/isolated-bluez-host-lane.md` and
 `docs/testing/external-test-result-accounting.md` before resuming work.
 Proposed decisions live in `docs/adr/README.md`. Do not resume completed items
-or dependency-held work based on dated execution notes. Human merge remains
-official acceptance; agents never merge or publish.
+or dependency-held work based on dated execution notes. Agents never publish.
 
 ### Validation boundaries
 
@@ -142,7 +141,7 @@ the job. Do not ask for fresh permission for each of these steps.
   or a genuine hard blocker, not ordinary intermediate failures.
 
 This authority does not waive explicit safety boundaries, hardware identity
-checks, immutable evidence, required validation, or commit/PR/merge rules.
+checks, immutable evidence, required validation, or commit and PR rules.
 
 ## Policy — never ignore warnings
 
@@ -226,10 +225,9 @@ requested.
   acceptance-criteria text. An agent may take item to Done only through PR
   gate: criteria checked from evidence, repository gates green, Final Summary
   filled, and Done transition committed with work in one PR titled with item ID
-  prefix, for example `PB-006: ...`. Human product-owner merge is official
-  acceptance. If PR is rejected or changes are requested, move item back to
-  `tasks/` with In Progress or Review, fix, and re-PR. An agent never merges
-  own PR.
+  prefix, for example `PB-006: ...`. A Done item is officially accepted when
+  its PR is merged into `main`. If the PR is rejected or changes are requested,
+  move the item back to `tasks/` with In Progress or Review, fix, and re-PR.
 - Existing `docs/development/` plans, results, and handoffs remain technical
   context and immutable evidence where applicable. `STATUS.md` remains
   implementation and evidence snapshot, not a second task list. Active

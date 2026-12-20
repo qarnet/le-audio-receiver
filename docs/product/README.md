@@ -109,10 +109,9 @@ Related but independent work belongs in the Description text.
   4. the item's Done transition, first changing its status and then moving it
      to `completed/`, is committed with the work in one PR whose title starts
      with the item ID, for example `PB-006: ...`.
-- **Human product-owner merge is official acceptance.** A Done item merged
-  into `main` is officially done. If PR is rejected or changes are requested,
-  move the item back to `tasks/` with status In Progress or Review, fix, and
-  re-PR. An agent never merges its own PR.
+- **A Done item is officially accepted when its PR is merged into `main`.**
+  If the PR is rejected or changes are requested, move the item back to `tasks/`
+  with status In Progress or Review, fix, and re-PR.
 - **Review** remains available for implementation-complete items awaiting
   direction or bundling, but it is not a required stop. The happy path is
   `In Progress -> Done` inside the PR.
@@ -148,8 +147,8 @@ stated non-goals.
 **Definition of Done** (agent-reachable, PR-gated): acceptance criteria are
 checked from real evidence; repository gates are green; Final Summary is filled
 with validation commands and outcomes; the Done transition is committed with
-the work in one PR titled with the item ID. It is officially done when the
-human product owner merges the PR.
+the work in one PR titled with the item ID. Official acceptance requires that
+PR to be merged into `main`.
 
 **Blocked** requires a concrete external or technical obstacle in Implementation
 Notes. An underspecified item is not Blocked; it remains Backlog.
