@@ -60,15 +60,15 @@ retention assumption is superseded by the migration note above; this scope
 update does not delete or reinterpret historical records.
 
 Current product-item ownership is
-[PB-006](../product/backlog/completed/pb-006%20-%20Create-replacement-nRF54L15-release-candidate.md)
+[PB-006](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-006%20-%20Create-replacement-nRF54L15-release-candidate.md)
 for replacement candidate creation,
-[PB-007](../product/backlog/tasks/pb-007%20-%20Accept-exact-candidate-through-RH4-and-FR4.md)
+[PB-007](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-007%20-%20Accept-exact-candidate-through-RH4-and-FR4.md)
 for exact RH4 and FR4 acceptance,
-[PB-008](../product/backlog/tasks/pb-008%20-%20Provide-public-friendly-nRF54L15-flashing.md)
+[PB-008](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-008%20-%20Provide-public-friendly-nRF54L15-flashing.md)
 for public-friendly flashing, and
-[PB-009](../product/backlog/tasks/pb-009%20-%20Publish-first-public-firmware-release.md)
+[PB-009](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-009%20-%20Publish-first-public-firmware-release.md)
 for human publication. Future DFU research is
-[PB-011](../product/backlog/tasks/pb-011%20-%20Design-MCUboot-and-signed-firmware-updates.md).
+[PB-011](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-011%20-%20Design-MCUboot-and-signed-firmware-updates.md).
 This plan retains lifecycle and historical evidence; it does not own current
 item status.
 

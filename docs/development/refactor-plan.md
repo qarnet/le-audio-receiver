@@ -1132,16 +1132,16 @@ always last.  Do not combine two high-risk phases into one commit or handoff.
 
 ## Deferred feature list after refactoring
 
-- [PB-013](../product/backlog/tasks/pb-013%20-%20Decide-360-frame-FLPR-offload-policy.md):
+- [PB-013](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-013%20-%20Decide-360-frame-FLPR-offload-policy.md):
   decide or implement 360-frame (7.5 ms) FLPR offload, or document cpuapp-only
   offload policy as permanent.
-- [PB-001](../product/backlog/tasks/pb-001%20-%20Support-additional-LC3-sample-rates.md):
+- [PB-001](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-001%20-%20Support-additional-LC3-sample-rates.md):
   multi-rate audio.
-- [PB-005](../product/backlog/archive/tasks/pb-005%20-%20Add-nRF5340-physical-pairing-controls.md):
+- [PB-005](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/archive/tasks/pb-005%20-%20Add-nRF5340-physical-pairing-controls.md):
   pairing-reset physical button GPIO and debounce/hold UX.
-- [PB-014](../product/backlog/tasks/pb-014%20-%20Crossfade-emergency-audio-fallback.md):
+- [PB-014](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-014%20-%20Crossfade-emergency-audio-fallback.md):
   emergency-fallback crossfade.
-- [PB-015](../product/backlog/tasks/pb-015%20-%20Evaluate-external-fractional-N-clock-actuator.md):
+- [PB-015](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-015%20-%20Evaluate-external-fractional-N-clock-actuator.md):
   external fractional-N clock actuator/custom PCB.
 - CI revival is accepted, not backlog work.
 

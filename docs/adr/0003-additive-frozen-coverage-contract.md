@@ -74,7 +74,7 @@ baseline stays byte-identical, so historical comparisons remain valid.
   coverage runner contract used by the public gate; the frozen baseline and
   sidecar comparisons in `scripts/test-coverage.sh` are that gate's own
   enforcement and acceptance boundary
-- Completed item: [PB-051 in backlog completed](../product/backlog/completed/pb-051%20-%20ASCS-protocol-rejection-and-lifecycle-regression-matrix.md)
+- Completed item: [PB-051 historical record](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-051%20-%20ASCS-protocol-rejection-and-lifecycle-regression-matrix.md)
 - Git history note: the 22 retired PB-051 handoffs and one refinement document
   are preserved only in Git history at revision
   `a94f010de00e25d4a2433f7b4c56b31a5377446e`

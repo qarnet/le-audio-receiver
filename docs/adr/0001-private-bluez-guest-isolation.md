@@ -61,7 +61,7 @@ needs that still require real tests as the lane grows.
 ## References
 
 - Guide and boundary: [Isolated BlueZ host lane](../testing/isolated-bluez-host-lane.md)
-- Completed item: [PB-053 in backlog completed](../product/backlog/completed/pb-053%20-%20Establish-isolated-Linux-BlueZ-host-regression-lane.md)
+- Completed item: [PB-053 historical record](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-053%20-%20Establish-isolated-Linux-BlueZ-host-regression-lane.md)
 - Lane results: `docs/development/pb-053-host-lane-results-20261005.md` (nine
   mandatory cases 9/9; separate R32 outer-cancellation control)
 - Test directories: `tests/host_bluez/`, `tests/unit/bluez_host_process/`,

@@ -26,7 +26,7 @@ flashing a build looks like so the expected flow is clear.
 - **nRF54L15 build (Seeed XIAO):** flashing uses the board's **onboard
   debugger** (the SAMD11 USB bridge). A public-friendly flashing method is
   still under evaluation; the current route is the developer workflow
-  (see [PB-008](product/backlog/tasks/pb-008%20-%20Provide-public-friendly-nRF54L15-flashing.md)). Expect this section to be
+  (see [PB-008](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-008%20-%20Provide-public-friendly-nRF54L15-flashing.md)). Expect this section to be
   updated once a simple method is settled.
 
 ## Power on and boot
