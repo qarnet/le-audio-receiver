@@ -167,8 +167,7 @@ Rewrite em dashes with commas, parentheses, colons, semicolons, or separate
 sentences, preserving meaning and formatting (links, tables, code spans,
 numeric ranges, and warning strength).
 
-User-facing scope: `README.md`, `docs/product/README.md`, every
-`docs/product/backlog/**/*.md` task file, and the public docs listed in the
+User-facing scope: `README.md`, `docs/product/README.md`, and the public docs listed in the
 README Documentation table (`docs/user-guide.md`,
 `docs/supported-sources.md`, `docs/linux-le-audio-host-setup.md`,
 `docs/bluetooth-adapter-evaluation.md`, `docs/hardware-wiring.md`,

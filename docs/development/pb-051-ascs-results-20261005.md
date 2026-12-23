@@ -558,9 +558,8 @@ partial trials are not full matrix acceptance; later owned failed and
 full runs should only be interpreted at their exact recorded source and
 outcome. Execution order below follows the dated 2026-10-05/06 work
 stages; it is not a permission or disposition statement about any
-handoff document. Where the completed backlog note for PB-051 under
-`docs/product/backlog/completed/` (file name starts with
-`pb-051 - ASCS-protocol-rejection`) already documents an item in richer
+handoff document. Where the original Markdown attached to PB-051 in
+OpenProject already documents an item in richer
 dated context, this appendix cites
 the handoff that carried the exact artifact identity and defers the
 chronological narrative to that note; nothing is duplicated into a new

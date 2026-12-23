@@ -38,7 +38,7 @@ offload.
 
 ### Independent-validation work
 
-Backlog owns current status, priorities and dependencies. Read completed-item
+OpenProject owns current status, priorities and dependencies. Read completed-item
 summaries and maintained guides in `docs/testing/ascs-protocol-regression.md`,
 `docs/testing/isolated-bluez-host-lane.md` and
 `docs/testing/external-test-result-accounting.md` before resuming work.
@@ -62,8 +62,8 @@ For the analyzer/audio-testing track, start with:
    fresh-session identity, capture templates, electrical safety and DAC-presence limits.
 2. `docs/development/independent-audio-validation-plan.md`: proposed independent
    codec/ASRC/transport/presentation tests, timestamp ledger and BLE clock mapping.
-3. PB-041 in `docs/product/backlog/tasks/`: separate fixture-identification work.
-   Backlog owns status/readiness; documentation is not implementation or acceptance.
+3. PB-041 in OpenProject: separate fixture-identification work.
+   Check its status and readiness there. Documentation is not implementation or acceptance.
 
 Project `opencode.json` advertises `le-audio-resources`, `nix-nrf-dev` and active
 `ncs` references. The external resource library's `README.md` indexes authored

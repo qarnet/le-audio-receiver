@@ -144,7 +144,7 @@ required. This project's priority is the native HCI path.
 | [Technology: nRF5340](docs/technology/nrf5340.md) | Historical dual-core architecture, controller, audio PLL |
 | [Technology: nRF54L15](docs/technology/nrf54l15.md) | Sole final receiver: single-core SDC path, fixed clock, rate matching, ASRC |
 | [Developer flashing](docs/flashing.md) | Current XIAO developer workflow with historical nRF5340 appendix |
-| [Product backlog](docs/product/README.md) | Backlog.md tasks, lifecycle, and current product work |
+| [Product backlog](docs/product/README.md) | OpenProject workflow, historical task references and acceptance rules |
 
 ## License
 

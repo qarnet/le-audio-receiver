@@ -1,6 +1,6 @@
 # Portable LC3/PCM oracle contract
 
-Owner item: PB-031 (completed, `docs/product/backlog/completed/`). This
+Owner item: PB-031 (completed, retained in OpenProject). This
 document is the maintained current-state contract. Consolidated dated
 evidence: `docs/development/pb-031-portable-pcm-results.md`. The retained
 historical plan and phase handoff records that fed that results document

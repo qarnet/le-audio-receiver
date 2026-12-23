@@ -5,7 +5,7 @@ physical wiring declaration, discovery procedure, safety limits and proposed
 fixture-identification contract.
 Other plans should link here rather than copy the channel table.
 
-Product work: [PB-041: identify lab DUT and verify analyzer wiring](../product/backlog/tasks/pb-041%20-%20Identify-lab-DUT-and-verify-logic-analyzer-wiring-per-session.md),
+Product work: [PB-041: identify lab DUT and verify analyzer wiring](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-041%20-%20Identify-lab-DUT-and-verify-logic-analyzer-wiring-per-session.md),
 currently Backlog pending refinement. Backlog file owns status, not this snapshot.
 
 ## Initial 2026-09-25 documentation checkpoint: status and scope

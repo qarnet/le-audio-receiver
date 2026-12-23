@@ -247,7 +247,7 @@ migration; old evidence and release hashes are preserved unchanged.
 > serial↔board mapping from docs — run `nrf-probes`.
 
 > **Product backlog:** current product work is tracked only in
-> `docs/product/backlog/`. STATUS.md is an implementation and evidence snapshot,
+> the `le-audio-receiver` OpenProject project. STATUS.md is an implementation and evidence snapshot,
 > not a second task list.
 
 > **Current state (2026-09-19):** System HIL plan of record revised
@@ -321,8 +321,8 @@ migration; old evidence and release hashes are preserved unchanged.
 > Provenance binds version `0.1.0`, NCS `v3.3.0`, run `35429538264` attempt `1`,
 > exact SHA, and nRF54L15-only factory ZIP. No RH4 or FR4 acceptance has run.
 > Exact active assets must pass nRF54L15 FR4 through
-> [PB-007](docs/product/backlog/tasks/pb-007%20-%20Accept-exact-candidate-through-RH4-and-FR4.md)
-> before [PB-009](docs/product/backlog/tasks/pb-009%20-%20Publish-first-public-firmware-release.md)
+> [PB-007](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-007%20-%20Accept-exact-candidate-through-RH4-and-FR4.md)
+> before [PB-009](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-009%20-%20Publish-first-public-firmware-release.md)
 > can publish anything; FR4/FR5 remain blocked and nothing is published.
 > The R0–R10 refactor figures below (gate 55/0/55,
 > population 33, contract 79/79) are the **historical** R10 baseline

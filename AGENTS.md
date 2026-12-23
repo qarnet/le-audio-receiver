@@ -6,18 +6,18 @@ nRF5340 and E83 procedures are historical.
 
 ## Choose the work
 
-Check [Backlog.md](docs/product/backlog/tasks/) for related items, status,
-dependencies and holds. Follow the [product lifecycle](docs/product/README.md).
+Check the private OpenProject project `le-audio-receiver` for related items,
+status, dependencies and holds. Follow the [product lifecycle](docs/product/README.md).
 
 - A direct owner request can proceed without a new item. Create one only
   when the owner asks or agrees to track the work. If an item already covers
   it, use that item. Direct requests do not bypass tracked gates.
-- Start tracked implementation only from Ready. Use the project backlog
-  skills when available and `nix develop -c backlog` for transitions, never
-  hand edits. Respect product-owned fields and acceptance text. Keep
+- Start tracked implementation only from Ready. Use OpenProject or the
+  `planning` MCP connection, not a local file tracker. Respect product-owned
+  fields and acceptance text. Keep
   execution subtasks in the item. Retain completed and dropped history.
 - For tracked Done, check criteria against evidence, pass repository gates,
-  fill Final Summary and commit the Done transition with the work in one
+  fill Final Summary and link the OpenProject transition to the work in one
   item-ID-prefixed PR. Acceptance requires merge into `main`. On rejection
   or requested changes, return the item to In Progress or Review and fix it.
 - For all work, verify the approved outcome. Investigate failures, preserve
