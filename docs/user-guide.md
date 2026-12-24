@@ -18,16 +18,10 @@ the pairing modes behave.
 
 ## Getting firmware on the board
 
-**Ready-made release binaries are planned but not yet published.** Nothing is
-available for download today; the firmware must be built from source using the
-developer toolchain documented in the repository. This section explains what
-flashing a build looks like so the expected flow is clear.
-
-- **nRF54L15 build (Seeed XIAO):** flashing uses the board's **onboard
-  debugger** (the SAMD11 USB bridge). A public-friendly flashing method is
-  still under evaluation; the current route is the developer workflow
-  (see [PB-008](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-008%20-%20Provide-public-friendly-nRF54L15-flashing.md)). Expect this section to be
-  updated once a simple method is settled.
+Build the firmware from source. There are no published binaries.
+For the Seeed XIAO nRF54L15, use the onboard debugger (SAMD11 USB bridge).
+The [developer flashing guide](flashing.md) explains how to identify the
+receiver and avoid flashing a second XIAO used as a source.
 
 ## Power on and boot
 

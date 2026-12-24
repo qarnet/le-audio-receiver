@@ -45,8 +45,7 @@ and `published_at: null`. No `refs/tags/v0.1.0` exists. Exact assets are
 `49ca660cc83e99a12e07982f466d5d44f64730e708f162a03582dc60fe157238`).
 Provenance binds version `0.1.0`, NCS `v3.3.0`, run `35429538264` attempt `1`,
 the exact SHA, and the nRF54L15-only factory ZIP. No RH4 or FR4 acceptance has
-run. FR4/FR5 remain blocked until exact active nRF54L15 assets pass FR4 through
-PB-007.
+run. FR4/FR5 remain blocked until the exact active nRF54L15 assets pass FR4.
 
 ## Current release-line scope update (2026-09-12)
 
@@ -59,18 +58,8 @@ including failed exact `v0.1.0` FR4 evidence. The 2026-09-12 local-helper
 retention assumption is superseded by the migration note above; this scope
 update does not delete or reinterpret historical records.
 
-Current product-item ownership is
-[PB-006](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-006%20-%20Create-replacement-nRF54L15-release-candidate.md)
-for replacement candidate creation,
-[PB-007](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-007%20-%20Accept-exact-candidate-through-RH4-and-FR4.md)
-for exact RH4 and FR4 acceptance,
-[PB-008](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-008%20-%20Provide-public-friendly-nRF54L15-flashing.md)
-for public-friendly flashing, and
-[PB-009](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-009%20-%20Publish-first-public-firmware-release.md)
-for human publication. Future DFU research is
-[PB-011](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-011%20-%20Design-MCUboot-and-signed-firmware-updates.md).
-This plan retains lifecycle and historical evidence; it does not own current
-item status.
+Creating a candidate does not qualify it for publication. Test the exact
+archives against RH4 and FR4. Publication is a separate human decision.
 
 ## Goal
 
@@ -397,7 +386,7 @@ and `published_at: null`. No `refs/tags/v0.1.0` exists. Exact assets are
 `49ca660cc83e99a12e07982f466d5d44f64730e708f162a03582dc60fe157238`).
 Provenance binds version `0.1.0`, NCS `v3.3.0`, run `35429538264` attempt `1`,
 the exact SHA, and the nRF54L15-only factory ZIP. No RH4 or FR4 acceptance has
-run. Exact active nRF54L15 assets must pass FR4 through PB-007 before FR5;
+run. Exact active nRF54L15 assets must pass FR4 before FR5;
 FR4/FR5 remain blocked and nothing published. Full evidence:
 `docs/development/firmware-release-fr4-results.md`.
 

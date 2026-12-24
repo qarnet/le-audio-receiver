@@ -99,8 +99,8 @@ See [adapter evaluation](docs/bluetooth-adapter-evaluation.md) and
 2. **Wire a DAC**: use its simple 3-wire I2S connection to a common DAC
    breakout; see [Hardware wiring](docs/hardware-wiring.md).
 3. **Get firmware on the XIAO**: see the [User guide](docs/user-guide.md).
-   Ready-made release binaries are planned but **not yet published**; today
-   you build from source using the developer workflow documented there.
+   No ready-made binaries are published. Use the
+   [developer flashing guide](docs/flashing.md) to build from source.
 4. **Pair and play**: put the receiver into pairing mode (see the user
    guide), then connect from an LE Audio source device.
 
@@ -144,7 +144,6 @@ required. This project's priority is the native HCI path.
 | [Technology: nRF5340](docs/technology/nrf5340.md) | Historical dual-core architecture, controller, audio PLL |
 | [Technology: nRF54L15](docs/technology/nrf54l15.md) | Sole final receiver: single-core SDC path, fixed clock, rate matching, ASRC |
 | [Developer flashing](docs/flashing.md) | Current XIAO developer workflow with historical nRF5340 appendix |
-| [Product backlog](docs/product/README.md) | OpenProject workflow, historical task references and acceptance rules |
 
 ## License
 

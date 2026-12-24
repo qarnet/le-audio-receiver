@@ -2,8 +2,7 @@
 
 ## Scope and owner direction
 
-The owner requested a documented investigation followed by backlog items for
-the proposed validation steps. This record concerns independently calculated
+This record concerns independently calculated
 or otherwise validated reference data, not another replay of previously
 observed good DUT output. It does not implement firmware, run vendor tools,
 approve licenses, change frozen acceptance limits or claim qualification.
@@ -19,7 +18,7 @@ modes and conformance results must not be presumed interchangeable with
 Bluetooth LC3. The earlier exploratory suggestion of ETSI LC3plus as a native
 secondary oracle is **not a recommended implementation path for this track**.
 No LC3plus adoption, source reuse or derived-vector generation is authorized
-by these backlog items. Any future consideration requires a separate explicit
+by this investigation. Any future consideration requires a separate explicit
 owner decision plus demonstrated compatibility and rights review.
 
 The owner has ideas for handling Win32 reference files. Windows, Wine or other
@@ -178,43 +177,16 @@ need production tuning and explicit supported envelopes. ISO timestamps alone
 do not expose the original source ADC/USB clock. No direct SDC-owned RADIO
 access is proposed.
 
-## Existing backlog owners and non-duplication
+## Validation boundaries
 
-- PB-041 already owns fresh DUT/pin/analyzer challenge and immutable harness
-  identity. S7/S8 must reuse that boundary, not create another identity item.
-- PB-023/PB-025 own mono/stereo analog fixture qualification; PB-024/PB-026
-  own associated output matrices. Reuse them for the analog lane. Digital I2S
-  has no DAC ACK and cannot prove DAC presence/function or analog quality.
-- PB-013 owns 360-frame FLPR offload. S4/S5 may test current CPUAPP 360-frame
-  behavior and existing 480-frame offload, not implement the separate feature.
-- PB-007/PB-009 retain exact-candidate release/publication ownership. New codec
-  or DSP checks do not complete FR4 or public release.
+Check tooling rights, corpus redistribution terms and the frame adapter
+before drawing conclusions from decoder comparisons. A reference for the
+resampler is independent of the codec corpus. Closed-loop recovery also
+requires evidence of clock behavior. Keep the existing 360-frame CPU and
+480-frame offload paths distinct.
 
-All new work remains Backlog for refinement. Win32 handling, selected legal
-tool version, corpus redistribution/storage, numerical/timing envelopes and
-formal applicability are genuine open choices, not invented acceptance values.
-The research is technical context; backlog alone owns status/dependencies.
-
-## Backlog mapping
-
-Created after this research record, through Backlog.md. Each item is a separate
-requested product outcome, not an implementation subtask. All are P2 Backlog
-items pending deeper refinement; the files, not this table, own current status.
-No existing product item was rewritten or duplicated.
-
-| Step | Item | True prerequisites |
-| --- | --- | --- |
-| S1 | [PB-042: LC3-only reference tooling and rights](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-042%20-%20Establish-LC3-only-independent-reference-tooling-and-rights.md) | None |
-| S2 | [PB-043: Independent vectors and frame adapter](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-043%20-%20Generate-independent-LC3-reference-vectors-and-strict-frame-adapter.md) | PB-042 |
-| S3 | [PB-044: Production decoder independent comparison](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-044%20-%20Validate-production-LC3-decode-against-independent-reference-PCM.md) | PB-043 |
-| S4 | [PB-045: Independent ASRC oracle](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-045%20-%20Add-independent-ASRC-arithmetic-and-full-waveform-oracle.md) | None |
-| S5 | [PB-046: Closed-loop clock recovery](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-046%20-%20Validate-closed-loop-clock-recovery-with-independent-timed-output.md) | PB-045 |
-| S6 | [PB-047: Fresh exact SDU content/delivery](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-047%20-%20Prove-fresh-exact-LC3-SDU-content-and-per-stream-delivery.md) | PB-043 |
-| S7 | [PB-048: Independent fresh I2S content](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-048%20-%20Compare-fresh-I2S-content-against-independent-post-ASRC-expectations.md) | PB-041, PB-044, PB-045, PB-047 |
-| S8 | [PB-049: Headroom and presentation phase](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-049%20-%20Measure-audio-delivery-headroom-and-I2S-presentation-phase.md) | PB-048, PB-046 |
-| S9 | [PB-050: Full applicable LC3 decoder conformance](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-050%20-%20Run-full-applicable-independent-Bluetooth-LC3-decoder-conformance.md) | PB-044 |
-
-PB-042 is the first codec-track refinement, including the owner's Win32 ideas.
-PB-045 can be refined independently while tooling/rights choices are resolved.
-Analog work continues under PB-023/PB-025 and PB-024/PB-026; it is not a tenth
-new item or implicitly completed by digital validation.
+Verify the DUT, wiring and analyzer for each session. Comparing I2S output
+requires fresh input, a known decoder and resampler reference, and proof of
+delivery. Presentation phase also depends on the clock model. Digital I2S
+has no DAC acknowledgement and cannot establish analog output quality.
+Codec or DSP results alone do not establish conformance or release acceptance.
