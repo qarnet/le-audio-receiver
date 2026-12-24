@@ -6,11 +6,11 @@
 
 ## Context
 
-PB-053 established a Linux/BlueZ host-stack regression lane that must exercise
+The Linux/BlueZ host-stack regression tests must exercise
 real encoded public D-Bus and ISO transport behavior against a real Bluetooth
 daemon. The workstation boundary forbids mutating host adapters, drivers,
 kernel or the host system bus, and `/dev/vhci` is a root-only host resource.
-A pure results accountant (PB-052) cannot by itself prove encoded transport
+A pure results accountant cannot by itself prove encoded transport
 behavior; it validates reports, not the stack producing them. A real encoded
 regression therefore needs an environment where a BlueZ daemon, emulated
 controllers and ISO transport run without touching the host.
@@ -21,7 +21,7 @@ controllers and ISO transport run without touching the host.
   would require host adapter, driver, kernel or bus mutation and access to the
   root-owned `/dev/vhci`, which conflicts with the owner's host-isolation
   boundary. Rejected.
-- Keep the PB-052 accountant alone. It cannot prove real encoded D-Bus or ISO
+- Keep the results accountant alone. It cannot prove real encoded D-Bus or ISO
   behavior. Rejected as insufficient.
 
 ## Decision and rationale
@@ -61,7 +61,6 @@ needs that still require real tests as the lane grows.
 ## References
 
 - Guide and boundary: [Isolated BlueZ host lane](../testing/isolated-bluez-host-lane.md)
-- Completed item: [PB-053 historical record](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-053%20-%20Establish-isolated-Linux-BlueZ-host-regression-lane.md)
 - Lane results: `docs/development/pb-053-host-lane-results-20261005.md` (nine
   mandatory cases 9/9; separate R32 outer-cancellation control)
 - Test directories: `tests/host_bluez/`, `tests/unit/bluez_host_process/`,

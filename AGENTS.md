@@ -78,7 +78,8 @@ trust or provision dependencies automatically.
   ownership, timing, recovery history and hardware pitfalls. The 360-frame
   cpuapp fallback is intentional under the 480-frame FLPR contract.
   [STATUS.md](STATUS.md) records evidence, not work priorities.
-- No em dashes in user-facing docs, including product and backlog files.
-  Keep active plans linked to tracked IDs where applicable and preserve
-  historical evidence. Do not move development or testing docs as part of
-  backlog maintenance.
+- No em dashes in user-facing docs. Keep plans, progress and research in
+  OpenProject. Update user or maintainer guidance for relevant changes and
+  use ADRs for major decisions. Keep ticket references out of docs.
+  Preserve historical evidence and do not move development or testing docs
+  as part of tracker maintenance.

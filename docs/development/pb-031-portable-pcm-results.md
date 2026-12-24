@@ -14,9 +14,7 @@ record. This document
 grouped the completed plan's necessary historical proof in one place so the
 results survive later cleanup of session scaffolding. It is evidence
 consolidation, not a new acceptance, not a regeneration, and not a gate run.
-Current maintained contract: `docs/testing/portable-lc3-pcm-oracle.md`;
-current authority: the completed PB-031 work package in OpenProject
-and its [original task record](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-031%20-%20Make-LC3-PCM-test-oracle-platform-independent.md).
+Current maintained contract: [portable LC3/PCM oracle](../testing/portable-lc3-pcm-oracle.md).
 
 Sourcing rule used below: every value is a factual, dated citation from a
 specific handoff and Git revision, or from current checked-in files verified

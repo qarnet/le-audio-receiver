@@ -38,8 +38,7 @@ offload.
 
 ### Independent-validation work
 
-OpenProject owns current status, priorities and dependencies. Read completed-item
-summaries and maintained guides in `docs/testing/ascs-protocol-regression.md`,
+Read the maintained guides in `docs/testing/ascs-protocol-regression.md`,
 `docs/testing/isolated-bluez-host-lane.md` and
 `docs/testing/external-test-result-accounting.md` before resuming work.
 Proposed decisions live in `docs/adr/README.md`. Do not resume completed items
@@ -47,8 +46,7 @@ or dependency-held work based on dated execution notes. Agents never publish.
 
 ### Validation boundaries
 
-Selected framework scope is PB-041 through PB-053. Backlog owns holds and
-dependencies; read it before starting work. LC3plus stays excluded. Windows
+Check holds and dependencies before starting work. LC3plus stays excluded. Windows
 access does not authorize accepting vendor terms or redistributing reference
 tools, corpus or derived output. Physical tests require fresh fixture identity,
 safe wiring and exact image provenance. Software/model evidence does not prove
@@ -62,8 +60,8 @@ For the analyzer/audio-testing track, start with:
    fresh-session identity, capture templates, electrical safety and DAC-presence limits.
 2. `docs/development/independent-audio-validation-plan.md`: proposed independent
    codec/ASRC/transport/presentation tests, timestamp ledger and BLE clock mapping.
-3. PB-041 in OpenProject: separate fixture-identification work.
-   Check its status and readiness there. Documentation is not implementation or acceptance.
+3. Verify fixture identity independently for each session. A wiring diagram
+   does not establish that the connected device matches it.
 
 Project `opencode.json` advertises `le-audio-resources`, `nix-nrf-dev` and active
 `ncs` references. The external resource library's `README.md` indexes authored
@@ -72,8 +70,8 @@ generated extracts there; do not copy them into this repository without a specif
 need and rights review. Historical research may target v3.3.0; current SDK pin wins.
 Do not bulk-load the library as startup instructions. Read relevant files on demand.
 These documents do not authorize hardware actions beyond existing safety rules.
-The earlier separate PB-019 pause is historical: explicit final-migration
-direction resumed qualification, and clean v3.4.1 HCI evidence now exists. Do not
+The earlier HCI qualification pause is historical. Clean v3.4.1 HCI evidence
+now exists. Do not
 treat the audio research handoff itself as approval for unrelated new features.
 
 ### Migration evidence
@@ -82,7 +80,7 @@ Migration outcomes and limits live in
 `docs/development/nrf54l15-migration-verification-results-20261001.md`,
 `docs/development/nrf54l15-source-batch-guard-results-20261001.md` and
 `docs/development/nrf54l15-flpr-fresh-reload-results-20261001.md`.
-Read the backlog and live PR for current acceptance. Dated image hashes,
+Check current acceptance before relying on old evidence. Dated image hashes,
 board roles and external paths are not fresh identity or artifact availability.
 Keep failed evidence separate from later clean verification; local migration
 completion is not analog, exact-release-asset or publication acceptance.

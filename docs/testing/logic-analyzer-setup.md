@@ -3,10 +3,7 @@
 Updated: 2026-09-27; initial declaration: 2026-09-25. This file owns the current
 physical wiring declaration, discovery procedure, safety limits and proposed
 fixture-identification contract.
-Other plans should link here rather than copy the channel table.
-
-Product work: [PB-041: identify lab DUT and verify analyzer wiring](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/tasks/pb-041%20-%20Identify-lab-DUT-and-verify-logic-analyzer-wiring-per-session.md),
-currently Backlog pending refinement. Backlog file owns status, not this snapshot.
+Refer to this channel table rather than copying it.
 
 ## Initial 2026-09-25 documentation checkpoint: status and scope
 
@@ -219,8 +216,7 @@ To require automatic physical presence confirmation, choose an additional mechan
 connector sense/ID physically integrated with the DAC assembly, readable peripheral
 identity on different hardware, or a safe analog return measurement. A loose ID
 resistor/loopback identifies its harness, not a functioning DAC. Analog qualification
-remains PB-023/PB-025; choosing a presence sensor is a refinement decision, not
-authorization to modify hardware now.
+requires a separate measurement. None of these options authorizes a hardware change.
 
 ## Capture and decode recipe
 
@@ -290,8 +286,7 @@ does not preserve all timing information and may use a nominal rate.
   input-only I2S, regulator output and hardware mute; current breakout still unverified.
 
  Current harness does **not** observe source HCI UART RX P1.8. Do not treat this
- I2S setup as closing PB-019's UART-wire observability requirement. See the
- PB-019 report's preserved observability boundaries
+ I2S setup as evidence of UART traffic. See the HCI qualification report
  (`docs/development/pb-019-hci-resume-results.md`; the 2026-09-25
  observability snapshot this line cited was retired at Git rev `a94f010`).
 
@@ -326,7 +321,7 @@ rates from nominal uncalibrated analyzer timebase are not ppm or latency
 measurements. Six windows total only 0.6 s, not continuous 120 s wire proof;
 decoded words are not codec/analog quality or DAC-function evidence. No WAV
 was used: installed `i2s/pd.py` WAV header hardcodes 16 kHz / 32-bit instead
-of this nominal 48 kHz / 16-bit format. PB-041 automatic nonce identification
-remains proposed, not implemented. Existing bound manifest was reused only
+of this nominal 48 kHz / 16-bit format. The session did not use automatic
+nonce identification. The existing bound manifest was reused only
 after six ordered fresh identity checks; archived IDs never authorize a new
-session. Source UART P1.8 was not tapped and PB-019 is still open.
+session. Source UART P1.8 was not tapped.

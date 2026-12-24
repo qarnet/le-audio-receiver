@@ -71,7 +71,6 @@ conformance.
   is preserved in the dated Git history of
   `docs/development/pb-051-encoded-ascs-refinement-20261004.md` at
   revision `a94f010de00e25d4a2433f7b4c56b31a5377446e`.
-- Completed item: [PB-051 historical record](https://github.com/qarnet/le-audio-receiver/blob/d32fd223d689db3d4d1394af15e0a6f4f7272e5c/docs/product/backlog/completed/pb-051%20-%20ASCS-protocol-rejection-and-lifecycle-regression-matrix.md)
 - Measured evidence: `docs/development/pb-051-ascs-results-20261005.md`
   (native baseline and guard-run counts),
   `docs/development/pb-051-native-probe-entry-results-20261006.md`

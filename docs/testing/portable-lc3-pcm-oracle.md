@@ -1,13 +1,11 @@
 # Portable LC3/PCM oracle contract
 
-Owner item: PB-031 (completed, retained in OpenProject). This
-document is the maintained current-state contract. Consolidated dated
+This document defines the current oracle contract. Consolidated dated
 evidence: `docs/development/pb-031-portable-pcm-results.md`. The retained
 historical plan and phase handoff records that fed that results document
 were retired after preservation and survive as quoted content at the exact
 Git revision `a94f010de00e25d4a2433f7b4c56b31a5377446e` (cited as
-`a94f010:<path>` in the results document); current truth lives here and in
-the completed PB-031 task itself.
+`a94f010:<path>` in the results document).
 
 ## Purpose and scope
 
@@ -34,7 +32,7 @@ Non-claims: this oracle is same-library portability and regression evidence,
 not independent codec-conformance proof. Host replay and generated references
 use the same pinned liblc3 source as production. No license, EULA, patent,
 redistribution, or independent-decoder-conformance grant exists in the
-retained PB-031 evidence (verified across the full retired record set before
+retained portability evidence (verified across the full retired record set before
 consolidation), and project-source SPDX files do not grant
 external rights. LC3plus is excluded. No claim is made about RF
 transmission-error recovery, audio quality, or hardware behavior from these
@@ -216,7 +214,7 @@ Decoder-history rules baked into the recipe semantics:
   `a94f010:docs/development/portable-lc3-pcm-oracle-p0c-handoff.md`,
   grounding section, and
   preserved in the results document), superseded by this contract and by
-  PB-034 record
+  the decoder repair record
   `docs/development/pb-034-primary-repair-results.md`.
 - PLC actions advance the recipe cursor and decoder history but are never
   stored or numerically compared. Only source-valid decoded outputs enter
@@ -345,7 +343,7 @@ Calibration identity requirements (from the accepted reports):
   results document (retired records at
   `a94f010:docs/development/portable-lc3-pcm-oracle-plan.md` and
   `a94f010:docs/development/portable-lc3-pcm-oracle-p2-handoff.md`);
-  it is superseded for the current native target by PB-034 record
+  it is superseded for the current native target by the decoder repair record
   `docs/development/pb-034-primary-repair-results.md`.
 - Exact negative-path warnings currently allowlisted (checked, not
   blanket): the receiver duplicate-release warning `Invalid operation in
@@ -413,7 +411,7 @@ None of these alone proves RF transmission-error recovery, independent codec
 conformance, analog quality, or hardware delivery. A deliberately invalid
 encoded input is not proof of RF transmission-error recovery.
 
-## Real-decoder fixture lane (PB-031 P3)
+## Real-decoder fixture lane
 
 `tests/unit/decode` drives the real public `audio_decode_sdu()` boundary
 with the same checked-in fixtures and the same shared comparator, per
@@ -441,7 +439,7 @@ checkout hashes are not calibration evidence by themselves.
   `docs/development/pb-031-portable-pcm-results.md`, quoted verbatim from
   the retired records at exact Git revision
   `a94f010de00e25d4a2433f7b4c56b31a5377446e` (cited there as
-  `a94f010:<path>`). The completed PB-031 task retains its dated notes.
+  `a94f010:<path>`).
 - This current guide intentionally keeps only the durable current facts:
   frozen limits, the measured-envelope/headroom basis for them, executable
   source identity, and the current record population. It carries no
@@ -449,8 +447,8 @@ checkout hashes are not calibration evidence by themselves.
 - Non-claims stay as stated in Purpose: same-library portability and
   regression evidence only, no independent-codec conformance, no rights
   grant, LC3plus excluded, no RF/analog/audio-quality claims.
-- Availability boundary: the external `/tmp/opencode/pb031-*` (and later
-  PB-034/PB-040 external) evidence roots were verified absent on 2026-10-08
+- Availability boundary: the external `/tmp/opencode/pb031-*` and subsequent
+  repair and SDK upgrade evidence roots were verified absent on 2026-10-08
   (93 referenced literal paths plus 12 unresolved `$` template references).
   No raw rerun is possible today, none is promised, and references in dated
   documentation are not current evidence availability.
@@ -466,5 +464,5 @@ It does not replace:
 - production decoder behavior (unchanged by this oracle),
 - physical RF/analog/I2S/presentation delivery acceptance (separate
   boundaries), or
-- independent LC3 conformance and rights decisions (PB-042; excluded scope,
-  LC3plus explicitly excluded).
+- independent LC3 conformance and rights decisions. LC3plus is explicitly
+  excluded.
