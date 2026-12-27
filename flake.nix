@@ -8,7 +8,6 @@
       url = "github:qarnet/nix-nrf-dev";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    backlog-md.url = "github:MrLesk/Backlog.md/3c7fde65e28a6e5e154f63126957649514eee370";
   };
 
   outputs =
@@ -17,7 +16,6 @@
       nixpkgs,
       flake-utils,
       nix-nrf-dev,
-      backlog-md,
       ...
     }:
     flake-utils.lib.eachDefaultSystem (
@@ -49,17 +47,7 @@
             pygobject3
             pytest
             pyserial
-          ])
-          ++
-            pkgs.lib.optionals
-              (builtins.elem system [
-                "x86_64-linux"
-                "aarch64-linux"
-                "aarch64-darwin"
-              ])
-              [
-                backlog-md.packages.${system}.backlog-md
-              ];
+          ]);
         };
       }
     );
